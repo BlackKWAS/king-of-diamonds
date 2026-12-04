@@ -1,0 +1,676 @@
+/* 桌面版基础行为：把页面当成应用窗口，而不是可浏览网页。 */
+html.desktop-shell,
+html.desktop-shell body {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html.desktop-shell body {
+  cursor: default;
+  isolation: isolate;
+}
+
+.background-chip-rain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: .72;
+  background:
+    radial-gradient(circle at 50% 18%,
+      rgba(105, 145, 87, .12), transparent 31%),
+    radial-gradient(circle at 42% 72%,
+      rgba(135, 32, 48, .16), transparent 38%),
+    linear-gradient(150deg, #08110d, #100708 58%, #050607);
+}
+
+/* 牌桌页原本有不透明底色，会盖住后方 Canvas；仅在有筹码雨时让出背景层。 */
+html.background-chip-rain-page body {
+  background: transparent !important;
+}
+
+html.desktop-shell img {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+html.desktop-shell input,
+html.desktop-shell textarea,
+html.desktop-shell [contenteditable="true"],
+html.desktop-shell .casino-log-list,
+html.desktop-shell [data-allow-select] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+html.desktop-shell button,
+html.desktop-shell a,
+html.desktop-shell select,
+html.desktop-shell [role="button"] {
+  cursor: pointer;
+}
+
+html.desktop-shell ::selection {
+  background: rgba(212, 175, 55, .45);
+  color: var(--palette-ivory, #f2e7c9);
+}
+
+.desktop-confirm-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(6, 12, 9, .78);
+  backdrop-filter: blur(3px);
+}
+
+.desktop-confirm-panel {
+  width: min(420px, 100%);
+  padding: 20px;
+  border: 1px solid rgba(212, 175, 55, .48);
+  border-radius: 8px;
+  background: #131a16;
+  color: var(--palette-ivory, #f2e7c9);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .58);
+}
+
+.desktop-confirm-message {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.desktop-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.desktop-confirm-cancel,
+.desktop-confirm-accept {
+  min-width: 84px;
+  padding: 8px 12px;
+  border-radius: 5px;
+  font: 12px/1 var(--font-body, "Microsoft YaHei", sans-serif);
+  cursor: pointer;
+}
+
+.desktop-confirm-cancel {
+  border: 1px solid rgba(212, 175, 55, .35);
+  background: #151a18;
+  color: var(--palette-ivory, #f2e7c9);
+}
+
+.desktop-confirm-accept {
+  border: 1px solid var(--palette-ochre, #d4af37);
+  background: var(--palette-ochre, #d4af37);
+  color: #172018;
+  font-weight: 700;
+}
+
+/*
+ * 页面加载层：三轴老虎机持续滚动，三个转轮依次停在随机牌面。
+ * 它只表现“正在布置牌桌”，不产生随机结果，也不接入老虎机玩法。
+ */
+.desktop-slot-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 6000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: auto;
+  background:
+    radial-gradient(circle at 42% 45%,
+      rgba(255, 76, 62, .24), transparent 30%),
+    radial-gradient(circle at 67% 30%,
+      rgba(255, 193, 78, .15), transparent 31%),
+    linear-gradient(145deg, #25122a, #17151d 54%, #13070b);
+  transition:
+    opacity 120ms ease-out,
+    transform 260ms cubic-bezier(.3, .1, .2, 1);
+}
+.desktop-slot-loader::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .12;
+  background:
+    repeating-linear-gradient(0deg,
+      transparent 0 3px, rgba(255, 255, 255, .16) 3px 4px);
+  mix-blend-mode: soft-light;
+}
+.desktop-slot-loader.is-visible {
+  opacity: 1;
+}
+.desktop-slot-loader.is-finished {
+  opacity: 0;
+  transform: scale(1.015);
+  pointer-events: none;
+}
+.desktop-slot-video-loader__video {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #10070b;
+}
+.desktop-slot-video-loader.is-fallback::before {
+  content: "正在布置牌桌";
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%);
+  color: #ffeab3;
+  font: 16px/1 var(--font-body, "Microsoft YaHei", sans-serif);
+  letter-spacing: 2px;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, .8);
+}
+.desktop-slot-loader__ambient {
+  position: absolute;
+  width: min(760px, 82vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(
+      from -8deg,
+      rgba(255, 83, 65, .1) 0 2deg,
+      transparent 2deg 14deg
+    ),
+    radial-gradient(circle,
+      rgba(255, 190, 81, .14), transparent 61%);
+  mask-image: radial-gradient(circle, #000 0 42%, transparent 72%);
+  animation: desktop-slot-ambient 8s linear infinite;
+}
+.desktop-slot-loader__machine {
+  position: relative;
+  width: min(430px, calc(100vw - 42px));
+  padding: 58px 30px 22px;
+  border: 3px solid rgba(255, 240, 208, .9);
+  border-radius: 14px 14px 7px 15px;
+  background:
+    linear-gradient(135deg,
+      rgba(255, 236, 189, .18), transparent 38%),
+    linear-gradient(180deg, #d9403a 0%, #a91d31 48%, #5d0e20 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 224, .28),
+    inset 0 -10px 24px rgba(0, 0, 0, .52),
+    8px 8px 0 rgba(25, 3, 8, .9),
+    0 30px 82px rgba(0, 0, 0, .68),
+    0 0 58px rgba(255, 73, 58, .3);
+  transform: translateY(12px) scale(.94);
+  animation: desktop-slot-machine-in .46s cubic-bezier(.2, .78, .25, 1) both;
+}
+.desktop-slot-loader__machine::before,
+.desktop-slot-loader__machine::after {
+  content: "";
+  position: absolute;
+  top: 17px;
+  bottom: 17px;
+  width: 5px;
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg,
+      #ffe5a3, #ff5b45 43%, #fff0d0 70%, #43d9d0);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .65),
+    0 0 9px rgba(255, 92, 70, .54),
+    2px 3px 0 rgba(2, 11, 16, .7);
+}
+.desktop-slot-loader__machine::before { left: 10px; }
+.desktop-slot-loader__machine::after { right: 10px; }
+.desktop-slot-loader__crown {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 29px;
+  border-block: 2px solid rgba(255, 240, 208, .22);
+  color: #ffeab3;
+  font: 9px/1 var(--font-display-latin, Georgia, serif);
+  letter-spacing: 3px;
+  text-shadow:
+    0 1px 0 #020b10,
+    0 0 9px rgba(255, 112, 83, .46);
+  white-space: nowrap;
+}
+.desktop-slot-loader__crown i {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #ffe576;
+  box-shadow:
+    0 0 5px rgba(255, 238, 153, .9),
+    0 0 11px rgba(255, 184, 63, .48);
+  animation: desktop-slot-bulb 1.2s ease-in-out infinite alternate;
+}
+.desktop-slot-loader__crown i:nth-child(3n) {
+  background: #63e4dd;
+  box-shadow:
+    0 0 5px rgba(150, 255, 248, .86),
+    0 0 11px rgba(48, 213, 205, .44);
+}
+.desktop-slot-loader__crown i:nth-child(2n) { animation-delay: -.6s; }
+.desktop-slot-loader__crown span { margin-inline: 3px; }
+.desktop-slot-loader__window {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 11px;
+  border: 3px solid #fff0d0;
+  border-radius: 10px 10px 5px 10px;
+  background: #120408;
+  box-shadow:
+    inset 0 0 26px rgba(0, 0, 0, .94),
+    inset 0 0 20px rgba(255, 102, 81, .1),
+    4px 4px 0 rgba(2, 11, 16, .8);
+}
+.desktop-slot-loader__reel {
+  position: relative;
+  height: 118px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 219, 143, .72);
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg,
+      rgba(0, 0, 0, .82), transparent 26% 74%, rgba(0, 0, 0, .82)),
+    linear-gradient(90deg, #ead9aa, #f9f0d5 50%, #d8c18b);
+  box-shadow:
+    inset 0 0 18px rgba(61, 34, 12, .45),
+    0 0 0 1px rgba(0, 0, 0, .8),
+    0 0 8px rgba(255, 91, 69, .18);
+}
+.desktop-slot-loader__reel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg,
+      rgba(5, 3, 2, .9), transparent 28% 72%, rgba(5, 3, 2, .9)),
+    linear-gradient(90deg,
+      rgba(0, 0, 0, .18), transparent 22% 78%, rgba(0, 0, 0, .22));
+}
+.desktop-slot-loader__reel-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+.desktop-slot-loader__symbol {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 118px;
+}
+.desktop-slot-loader__reel-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.desktop-slot-loader__reel.is-ready .desktop-slot-loader__reel-track {
+  opacity: 1;
+}
+.desktop-slot-loader__card {
+  display: block;
+  width: auto;
+  max-width: calc(100% - 8px);
+  height: 106px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .42));
+}
+.desktop-slot-loader__result {
+  position: absolute;
+  inset: 11px;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  pointer-events: none;
+}
+.desktop-slot-loader__result span {
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: translateY(8px) scale(.86);
+}
+.desktop-slot-loader__result .desktop-slot-loader__card {
+  width: auto;
+  max-width: 100%;
+  height: 106px;
+  transform: perspective(360px) rotateX(1.5deg);
+  filter:
+    drop-shadow(0 5px 6px rgba(0, 0, 0, .56))
+    drop-shadow(0 0 7px rgba(255, 113, 89, .24));
+}
+.desktop-slot-loader__reel.is-stopped .desktop-slot-loader__reel-track,
+.desktop-slot-loader__reel.is-stopped .desktop-slot-loader__reel-canvas {
+  filter: blur(2px);
+  opacity: .16;
+}
+.desktop-slot-loader[data-animation-engine="canvas"]
+  .desktop-slot-loader__reel.is-stopped .desktop-slot-loader__reel-canvas {
+  filter: none;
+  opacity: 1;
+}
+.desktop-slot-loader[data-animation-engine="canvas"]
+  .desktop-slot-loader__result {
+  display: none;
+}
+.desktop-slot-loader__result span.is-revealed {
+  animation: desktop-slot-result .38s cubic-bezier(.2, .86, .3, 1) both;
+}
+.desktop-slot-loader__console {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 58px;
+  margin-top: 9px;
+  padding: 11px 14px;
+  border: 2px solid rgba(255, 240, 208, .52);
+  border-radius: 5px 5px 8px 5px;
+  background:
+    linear-gradient(180deg, #4a171d, #21070e);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .06),
+    3px 3px 0 rgba(16, 2, 6, .8);
+}
+.desktop-slot-loader__mark {
+  color: #fff0d0;
+  font: 30px/1 var(--font-display-latin, Georgia, serif);
+  letter-spacing: 1px;
+  text-shadow:
+    3px 0 #020b10,
+    -1px 0 #020b10,
+    0 3px #020b10,
+    0 0 12px rgba(255, 191, 79, .38),
+    0 2px 4px rgba(0, 0, 0, .8);
+}
+.desktop-slot-loader__status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffd9ad;
+  font: 12px/1 var(--font-body, "Microsoft YaHei", sans-serif);
+  letter-spacing: 1px;
+}
+.desktop-slot-loader__dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 10px;
+}
+.desktop-slot-loader__dots i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffd56d;
+  animation: desktop-slot-dot 900ms ease-in-out infinite;
+}
+.desktop-slot-loader__dots i:nth-child(2) { animation-delay: 120ms; }
+.desktop-slot-loader__dots i:nth-child(3) { animation-delay: 240ms; }
+.desktop-slot-loader__lever {
+  position: absolute;
+  right: -28px;
+  top: 136px;
+  width: 34px;
+  height: 156px;
+  transform-origin: 17px 146px;
+  animation: desktop-slot-lever 1.4s ease-in-out infinite;
+}
+.desktop-slot-loader__lever-stem {
+  position: absolute;
+  left: 14px;
+  top: 24px;
+  width: 7px;
+  height: 126px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #8d2830, #ffe28a 45%, #b83636);
+  box-shadow:
+    inset 1px 0 0 rgba(235, 255, 252, .65),
+    2px 3px 0 rgba(27, 3, 9, .8);
+}
+.desktop-slot-loader__lever-knob {
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 29px;
+  height: 29px;
+  border: 3px solid #ffe9ad;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, #ffc4a8, #ff5a3f 44%, #981329 80%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .38),
+    3px 4px 0 rgba(27, 3, 9, .84),
+    0 0 18px rgba(255, 91, 65, .34);
+}
+
+@keyframes desktop-slot-machine-in {
+  from { opacity: 0; transform: translateY(12px) scale(.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes desktop-slot-ambient {
+  to { transform: rotate(360deg); }
+}
+@keyframes desktop-slot-bulb {
+  from { opacity: .48; }
+  to { opacity: 1; }
+}
+@keyframes desktop-slot-result {
+  from { opacity: 0; transform: translateY(8px) scale(.86); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes desktop-slot-dot {
+  0%, 70%, 100% { opacity: .24; transform: translateY(0); }
+  35% { opacity: 1; transform: translateY(-2px); }
+}
+@keyframes desktop-slot-lever {
+  0%, 62%, 100% { transform: rotate(0); }
+  72% { transform: rotate(-12deg); }
+  82% { transform: rotate(4deg); }
+}
+
+/*
+ * 所有大厅和牌桌共享的页面转场。
+ * 离场时压暗并收拢金色线，入场时从 K♦ 亮场展开。
+ */
+.desktop-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 48%,
+      rgba(153, 42, 62, .34), rgba(12, 3, 7, .97) 58%),
+    #0b0306;
+  color: var(--palette-ivory, #f2e7c9);
+}
+.desktop-transition.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.desktop-transition.is-covering {
+  animation: desktop-transition-cover .2s ease-out both;
+}
+.desktop-transition.is-revealing {
+  animation: desktop-transition-reveal .34s cubic-bezier(.2, .72, .3, 1) both;
+}
+.desktop-transition__glow {
+  position: absolute;
+  width: min(620px, 70vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(212, 175, 55, .2), rgba(53, 214, 154, .05) 38%,
+    transparent 68%);
+  opacity: 0;
+  transform: scale(.72);
+}
+.desktop-transition.is-covering .desktop-transition__glow,
+.desktop-transition.is-revealing .desktop-transition__glow {
+  animation: desktop-transition-glow .34s ease-out both;
+}
+.desktop-transition__rule {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent, rgba(212, 175, 55, .7) 20%,
+    rgba(242, 231, 201, .92) 50%,
+    rgba(212, 175, 55, .7) 80%, transparent);
+  transform: scaleX(.08);
+  opacity: 0;
+}
+.desktop-transition.is-covering .desktop-transition__rule,
+.desktop-transition.is-revealing .desktop-transition__rule {
+  animation: desktop-transition-rule .28s ease-out both;
+}
+.desktop-transition__brand {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(5px) scale(.86);
+}
+.desktop-transition.is-covering .desktop-transition__brand,
+.desktop-transition.is-revealing .desktop-transition__brand {
+  animation: desktop-transition-brand .3s cubic-bezier(.2, .72, .3, 1) both;
+}
+.desktop-transition__mark {
+  font: 52px/1 var(--font-display-latin, Georgia, serif);
+  letter-spacing: 2px;
+  color: var(--palette-ivory, #f2e7c9);
+  text-shadow:
+    0 0 20px rgba(212, 175, 55, .38),
+    0 2px 8px rgba(0, 0, 0, .7);
+}
+.desktop-transition__title {
+  font: 10px/1.1 var(--font-display-latin, Georgia, serif);
+  letter-spacing: 4px;
+  color: var(--palette-ochre, #d4af37);
+}
+
+@keyframes desktop-transition-cover {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes desktop-transition-reveal {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes desktop-transition-glow {
+  0% { opacity: 0; transform: scale(.72); }
+  42% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.16); }
+}
+@keyframes desktop-transition-rule {
+  0% { opacity: 0; transform: scaleX(.08); }
+  45% { opacity: 1; }
+  100% { opacity: .75; transform: scaleX(1); }
+}
+@keyframes desktop-transition-brand {
+  0% { opacity: 0; transform: translateY(5px) scale(.86); }
+  62% { opacity: 1; transform: translateY(0) scale(1.04); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-slot-loader__machine,
+  .desktop-slot-loader__ambient,
+  .desktop-slot-loader__crown i,
+  .desktop-slot-loader__dots i,
+  .desktop-slot-loader__lever {
+    animation: none !important;
+  }
+  .desktop-slot-loader__reel-track,
+  .desktop-slot-loader__reel-canvas {
+    opacity: .14;
+  }
+  .desktop-slot-loader__result,
+  .desktop-slot-loader__result span {
+    opacity: 1;
+    transform: none;
+  }
+  .desktop-transition.is-covering {
+    animation-duration: .05s;
+  }
+  .desktop-transition.is-revealing {
+    animation-duration: .1s;
+  }
+  .desktop-transition__glow,
+  .desktop-transition__rule {
+    animation: none !important;
+  }
+  .desktop-transition__brand {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 入场老虎机是短暂单次反馈；正式入口和预览页共用强制运动样式。 */
+.casino-force-motion .desktop-slot-loader__machine {
+  animation: desktop-slot-machine-in .46s cubic-bezier(.2, .78, .25, 1) both !important;
+}
+.casino-force-motion .desktop-slot-loader__ambient {
+  animation: desktop-slot-ambient 8s linear infinite !important;
+}
+.casino-force-motion .desktop-slot-loader__crown i {
+  animation: desktop-slot-bulb 1.2s ease-in-out infinite alternate !important;
+}
+.casino-force-motion .desktop-slot-loader__dots i {
+  animation: desktop-slot-dot 900ms ease-in-out infinite !important;
+}
+.casino-force-motion .desktop-slot-loader__lever {
+  animation: desktop-slot-lever 1.4s ease-in-out infinite !important;
+}
+.casino-force-motion .desktop-slot-loader__reel-track,
+.casino-force-motion .desktop-slot-loader__reel-canvas {
+  opacity: 1;
+}
+.casino-force-motion .desktop-slot-loader__result {
+  opacity: 1;
+  transform: none;
+}
+.casino-force-motion .desktop-slot-loader__result span {
+  opacity: 0;
+  transform: translateY(8px) scale(.86);
+}
+.casino-force-motion .desktop-slot-loader__result span.is-revealed {
+  animation: desktop-slot-result .38s cubic-bezier(.2, .86, .3, 1) both;
+}
+

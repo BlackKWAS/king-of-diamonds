@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 112">
+  <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9c6b32" stop-opacity=".9"/>
+      <stop offset=".38" stop-color="#321d10" stop-opacity=".98"/>
+      <stop offset=".72" stop-color="#6b3d1d"/>
+      <stop offset="1" stop-color="#120d09"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0d48c"/>
+      <stop offset=".4" stop-color="#9b6c2d"/>
+      <stop offset="1" stop-color="#dfb664"/>
+    </linearGradient>
+    <radialGradient id="ash" cx=".5" cy=".45" r=".6">
+      <stop offset="0" stop-color="#c8c0ad"/>
+      <stop offset=".55" stop-color="#726b5d"/>
+      <stop offset="1" stop-color="#28231d"/>
+    </radialGradient>
+    <filter id="shadow" x="-25%" y="-20%" width="150%" height="155%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity=".62"/>
+    </filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <path d="M31 28h118l13 29c4 10-5 18-16 18H34c-11 0-20-8-16-18z"
+          fill="url(#glass)" stroke="url(#rim)" stroke-width="4"/>
+    <ellipse cx="90" cy="54" rx="47" ry="20" fill="#110c09" stroke="#c3964d" stroke-width="2"/>
+    <ellipse cx="86" cy="55" rx="38" ry="13" fill="url(#ash)"/>
+    <path d="M50 36c16-5 69-5 84 0" fill="none" stroke="#fff0b4" stroke-opacity=".25" stroke-width="2"/>
+    <path d="M38 59c8 8 16 10 25 11M137 58c-7 8-14 10-22 11"
+          fill="none" stroke="#f2ce83" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="47" cy="53" r="2.2" fill="#e8cf91" fill-opacity=".65"/>
+    <circle cx="133" cy="53" r="2.2" fill="#e8cf91" fill-opacity=".65"/>
+  </g>
+</svg>

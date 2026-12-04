@@ -1,0 +1,181 @@
+.guandan-tutorial-button {
+  border: 1px solid rgba(212, 175, 55, .48);
+  border-radius: 999px;
+  padding: 7px 13px;
+  color: #f2e7c9;
+  background: rgba(12, 42, 32, .9);
+  cursor: pointer;
+}
+
+.guandan-tutorial-button:hover {
+  border-color: #d4af37;
+  filter: brightness(1.12);
+}
+
+.guandan-tutorial {
+  position: fixed;
+  inset: 0;
+  z-index: 2400;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(19, 80, 57, .5), transparent 50%),
+    rgba(2, 8, 7, .86);
+  backdrop-filter: blur(5px);
+}
+
+.guandan-tutorial[hidden] {
+  display: none;
+}
+
+.guandan-tutorial-card {
+  width: min(690px, calc(100vw - 48px));
+  border: 1px solid rgba(212, 175, 55, .65);
+  border-radius: 18px;
+  padding: 24px 28px 22px;
+  background:
+    linear-gradient(145deg, rgba(20, 67, 47, .98), rgba(5, 17, 15, .99));
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, .68),
+    inset 0 0 0 1px rgba(255, 255, 255, .05);
+}
+
+.guandan-tutorial-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.guandan-tutorial-head h2 {
+  margin: 6px 0 0;
+  color: #f2e7c9;
+  font-family: Georgia, serif;
+  font-size: 30px;
+  font-weight: 500;
+}
+
+.guandan-tutorial-progress {
+  color: #d4af37;
+  font-size: 13px;
+}
+
+.guandan-tutorial-body {
+  min-height: 160px;
+  margin: 22px 0 18px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 13px;
+  padding: 22px;
+  background: rgba(0, 0, 0, .2);
+}
+
+.guandan-tutorial-body h3 {
+  margin: 0 0 10px;
+  color: #d4af37;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: 500;
+}
+
+.guandan-tutorial-body p {
+  margin: 0;
+  color: #d9e3dc;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.guandan-tutorial-dots {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin-bottom: 17px;
+}
+
+.guandan-tutorial-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .2);
+}
+
+.guandan-tutorial-dot.active {
+  background: #d4af37;
+  box-shadow: 0 0 12px rgba(212, 175, 55, .55);
+}
+
+.guandan-tutorial-actions {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 9px;
+}
+
+.guandan-tutorial-actions button {
+  border: 1px solid rgba(212, 175, 55, .45);
+  border-radius: 9px;
+  padding: 10px 15px;
+  color: #f2e7c9;
+  background: rgba(18, 54, 41, .86);
+  cursor: pointer;
+}
+
+.guandan-tutorial-actions .primary {
+  border-color: rgba(212, 175, 55, .82);
+  background: linear-gradient(180deg, #8f7131, #5f481c);
+}
+
+.guandan-tutorial-actions button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+.guandan-hint-card {
+  position: fixed;
+  left: 50%;
+  bottom: 148px;
+  z-index: 85;
+  width: min(430px, calc(100vw - 40px));
+  border: 1px solid rgba(91, 177, 255, .58);
+  border-radius: 13px;
+  padding: 11px 14px;
+  background:
+    linear-gradient(145deg, rgba(10, 42, 68, .97), rgba(5, 18, 29, .98));
+  box-shadow: 0 13px 34px rgba(0, 0, 0, .55);
+  transform: translateX(-50%);
+}
+
+.guandan-hint-card[hidden] {
+  display: none;
+}
+
+.guandan-hint-label {
+  display: block;
+  margin-bottom: 4px;
+  color: #8bc8ff;
+  font-size: 10px;
+  letter-spacing: .16em;
+}
+
+.guandan-hint-title {
+  display: block;
+  color: #f2e7c9;
+  font-size: 15px;
+}
+
+.guandan-hint-detail {
+  display: block;
+  margin-top: 3px;
+  color: #b9d8e8;
+  font-size: 12px;
+}
+
+@media (max-height: 820px) {
+  .guandan-hint-card {
+    bottom: 112px;
+    padding: 8px 12px;
+  }
+
+  .guandan-tutorial-body {
+    min-height: 130px;
+  }
+}

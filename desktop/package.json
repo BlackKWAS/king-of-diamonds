@@ -1,0 +1,8 @@
+{
+  "name": "night-card-room",
+  "version": "0.3.0",
+  "description": "方块K · KING OF DIAMONDS · 十种离线牌桌",
+  "main": "main.js",
+  "private": true,
+  "license": "UNLICENSED"
+}

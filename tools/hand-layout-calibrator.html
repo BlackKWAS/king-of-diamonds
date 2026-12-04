@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>方块K · 8 人手牌位置校准</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07140f;
+      --panel: #10221a;
+      --text: #f2e7c9;
+      --muted: #aab8b0;
+      --line: rgba(242, 231, 201, .18);
+      --gold: #d4af37;
+      --green: #35d69a;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px;
+      color: var(--text);
+      background: radial-gradient(circle at 50% 0%, #174431, var(--bg) 62%);
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+
+    main { width: min(1500px, 100%); margin: 0 auto; }
+    header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0; font-size: 22px; }
+    p { margin: 0; color: var(--muted); font-size: 12px; }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    button {
+      min-height: 34px;
+      padding: 6px 12px;
+      border: 1px solid rgba(212, 175, 55, .55);
+      border-radius: 6px;
+      color: var(--text);
+      background: var(--panel);
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--gold); }
+    button.primary { background: #1f6048; }
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+    }
+
+    #stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.925;
+      overflow: hidden;
+      border: 1px solid rgba(242, 231, 201, .2);
+      border-radius: 8px;
+      background:
+        url("../game/texas-8-seat-surface-preview.png") center / 100% 100% no-repeat;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, .45);
+      touch-action: none;
+      user-select: none;
+    }
+
+    #grid {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+      background-size: 5% 5%;
+      opacity: .72;
+    }
+    #grid[hidden] { display: none; }
+
+    .hand {
+      position: absolute;
+      z-index: 5;
+      width: 46px;
+      height: 58px;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      transform: translate(-50%, -50%);
+      touch-action: none;
+    }
+    .hand::before,
+    .hand::after {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 34px;
+      left: 9px;
+      top: 6px;
+      border: 1px solid rgba(242, 231, 201, .7);
+      border-radius: 4px;
+      background:
+        linear-gradient(135deg, transparent 43%, rgba(212, 175, 55, .44) 44% 56%, transparent 57%),
+        rgba(13, 39, 31, .92);
+      box-shadow: 0 3px 9px rgba(0, 0, 0, .58);
+    }
+    .hand::after {
+      left: 15px;
+      transform: rotate(8deg);
+    }
+    .hand span {
+      position: absolute;
+      left: 50%;
+      bottom: -1px;
+      z-index: 2;
+      min-width: 24px;
+      padding: 2px 5px;
+      border-radius: 999px;
+      color: #07140f;
+      background: var(--green);
+      font-size: 10px;
+      font-weight: 700;
+      transform: translateX(-50%);
+    }
+    .hand:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 4px;
+    }
+
+    .result {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: end;
+      margin-top: 10px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 10px;
+      resize: vertical;
+      border: 1px solid rgba(242, 231, 201, .2);
+      border-radius: 6px;
+      color: var(--text);
+      background: rgba(7, 20, 15, .92);
+      font: 12px/1.45 Consolas, "Courier New", monospace;
+    }
+    #live { font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 600px) {
+      .result { grid-template-columns: 1fr; }
+      .hand { width: 40px; height: 52px; }
+      .hand::before,
+      .hand::after { width: 19px; height: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>8 人德州手牌位置校准</h1>
+      <p id="live">拖动 P1–P7</p>
+    </header>
+
+    <div class="toolbar">
+      <label>
+        <input id="gridToggle" type="checkbox" checked>
+        5% 网格
+      </label>
+      <button id="reset" type="button">恢复当前坐标</button>
+    </div>
+
+    <section id="stage" aria-label="真实德州扑克牌桌手牌位置校准">
+      <div id="grid"></div>
+      <button class="hand" type="button" data-seat="1"><span>P1</span></button>
+      <button class="hand" type="button" data-seat="2"><span>P2</span></button>
+      <button class="hand" type="button" data-seat="3"><span>P3</span></button>
+      <button class="hand" type="button" data-seat="4"><span>P4</span></button>
+      <button class="hand" type="button" data-seat="5"><span>P5</span></button>
+      <button class="hand" type="button" data-seat="6"><span>P6</span></button>
+      <button class="hand" type="button" data-seat="7"><span>P7</span></button>
+    </section>
+
+    <div class="result">
+      <textarea id="output" readonly aria-label="校准结果"></textarea>
+      <button class="primary" id="copy" type="button">复制坐标</button>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const initial = {
+        1: { x: 36.2, y: 76.1 },
+        2: { x: 15.8, y: 63.3 },
+        3: { x: 11.2, y: 43.6 },
+        4: { x: 24.5, y: 26.3 },
+        5: { x: 74.6, y: 26.3 },
+        6: { x: 88, y: 43.6 },
+        7: { x: 83.3, y: 63.3 },
+      };
+      const stage = document.getElementById('stage');
+      const output = document.getElementById('output');
+      const live = document.getElementById('live');
+      const grid = document.getElementById('grid');
+      const gridToggle = document.getElementById('gridToggle');
+      const copy = document.getElementById('copy');
+      const handles = [...document.querySelectorAll('.hand')];
+      let positions = structuredClone(initial);
+      let active = null;
+
+      const clamp = value => Math.max(0, Math.min(100, value));
+      const round = value => Math.round(value * 10) / 10;
+
+      function persist() {
+        output.value = JSON.stringify({
+          seatCount: 8,
+          baseline: {
+            coordinateSpace: 'casino-scene',
+            width: 1582,
+            height: 822,
+            aspect: 1.925,
+            ring: {
+              centerX: 49.56,
+              centerY: 48.65,
+              radiusX: 38.99,
+              radiusY: 29.22,
+            },
+          },
+          hands: positions,
+        }, null, 2);
+      }
+
+      function setPosition(seat, x, y, announce) {
+        positions[seat] = {
+          x: round(clamp(x)),
+          y: round(clamp(y)),
+        };
+        const handle = handles.find(item => Number(item.dataset.seat) === seat);
+        handle.style.left = positions[seat].x + '%';
+        handle.style.top = positions[seat].y + '%';
+        handle.setAttribute('aria-label',
+          'P' + seat + '，横坐标 ' + positions[seat].x +
+          '%，纵坐标 ' + positions[seat].y + '%');
+        if (announce) {
+          live.textContent = 'P' + seat + ' · X ' +
+            positions[seat].x + '% · Y ' + positions[seat].y + '%';
+        }
+        persist();
+      }
+
+      function stagePoint(event) {
+        const rect = stage.getBoundingClientRect();
+        return {
+          x: (event.clientX - rect.left) / rect.width * 100,
+          y: (event.clientY - rect.top) / rect.height * 100,
+        };
+      }
+
+      handles.forEach(handle => {
+        const seat = Number(handle.dataset.seat);
+        setPosition(seat, initial[seat].x, initial[seat].y, false);
+        handle.addEventListener('pointerdown', event => {
+          active = seat;
+          handle.setPointerCapture(event.pointerId);
+          event.preventDefault();
+        });
+        handle.addEventListener('pointermove', event => {
+          if (active !== seat) return;
+          const point = stagePoint(event);
+          setPosition(seat, point.x, point.y, true);
+        });
+        handle.addEventListener('pointerup', () => { active = null; });
+        handle.addEventListener('pointercancel', () => { active = null; });
+        handle.addEventListener('keydown', event => {
+          const amount = event.shiftKey ? 2 : 0.5;
+          const current = positions[seat];
+          let x = current.x;
+          let y = current.y;
+          if (event.key === 'ArrowLeft') x -= amount;
+          else if (event.key === 'ArrowRight') x += amount;
+          else if (event.key === 'ArrowUp') y -= amount;
+          else if (event.key === 'ArrowDown') y += amount;
+          else return;
+          event.preventDefault();
+          setPosition(seat, x, y, true);
+        });
+      });
+
+      gridToggle.addEventListener('change', () => {
+        grid.hidden = !gridToggle.checked;
+      });
+
+      document.getElementById('reset').addEventListener('click', () => {
+        positions = structuredClone(initial);
+        handles.forEach(handle => {
+          const seat = Number(handle.dataset.seat);
+          setPosition(seat, initial[seat].x, initial[seat].y, false);
+        });
+        live.textContent = '已恢复当前坐标';
+      });
+
+      copy.addEventListener('click', async () => {
+        output.select();
+        try {
+          await navigator.clipboard.writeText(output.value);
+        } catch (error) {
+          document.execCommand('copy');
+        }
+        copy.textContent = '已复制';
+        setTimeout(() => { copy.textContent = '复制坐标'; }, 1200);
+      });
+
+      persist();
+    })();
+  </script>
+</body>
+</html>

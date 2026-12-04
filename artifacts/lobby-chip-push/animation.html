@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <script>
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d');
+    const duration = 10;
+    const sources = [
+      '../../assets/ui/chips/chip-purple-500.png',
+      '../../assets/ui/chips/high-stakes/chip-marble-white-1000.png',
+      '../../assets/ui/chips/high-stakes/chip-emerald-2000.png',
+      '../../assets/ui/chips/high-stakes/chip-ultramarine-5000.png',
+      '../../assets/ui/chips/high-stakes/chip-deep-red-10000.png',
+      '../../assets/ui/chips/high-stakes/chip-marble-black-50000.png',
+    ];
+    const images = [];
+    const field = [];
+    let width = 0;
+    let height = 0;
+
+    function random(seed) {
+      const value = Math.sin(seed * 91.733) * 43758.5453;
+      return value - Math.floor(value);
+    }
+
+    function resize() {
+      const scale = Math.min(2, devicePixelRatio || 1);
+      width = innerWidth;
+      height = innerHeight;
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    }
+
+    function roundedRect(x, y, w, h, radius) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, radius);
+    }
+
+    function buildField() {
+      const centerX = width * .5;
+      const apexY = 245;
+      const bottomY = height - 30;
+      const centerY = (apexY + bottomY) * .5;
+      const halfHeight = (bottomY - apexY) * .5;
+      const maxHalfWidth = Math.min(width * .41, 790);
+      const spacingX = 72;
+      const spacingY = 55;
+      for (let row = 0; apexY + row * spacingY <= bottomY; row++) {
+        const y = apexY + row * spacingY;
+        const vertical = Math.abs((y - centerY) / halfHeight);
+        if (vertical > 1) continue;
+        const halfWidth = maxHalfWidth * (1 - vertical);
+        const count = Math.max(1, Math.floor(halfWidth * 2 / spacingX));
+        for (let col = 0; col <= count; col++) {
+          const x = centerX - halfWidth +
+            (count ? col * (halfWidth * 2 / count) : 0);
+          const ring = Math.abs((x - centerX) / maxHalfWidth) +
+            Math.abs((y - centerY) / halfHeight);
+          if (ring > 1.02) continue;
+          const image = ring < .16 ? 5 :
+            ring < .31 ? 4 :
+            ring < .48 ? 3 :
+            ring < .66 ? 2 :
+            ring < .84 ? 1 : 0;
+          field.push({
+            x,
+            y,
+            radius: 44,
+            angle: (row + col) % 2 ? .015 : -.015,
+            image,
+            phase: (row * .43 + col * .31) % (Math.PI * 2),
+            row,
+          });
+        }
+      }
+      field.sort((a, b) => a.y - b.y);
+    }
+
+    function drawBackground() {
+      const gradient = ctx.createLinearGradient(0, 0, 0, height);
+      gradient.addColorStop(0, '#08151b');
+      gradient.addColorStop(.38, '#102c29');
+      gradient.addColorStop(1, '#06110f');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+
+      const glow = ctx.createRadialGradient(
+        width * .53, height * .46, 30,
+        width * .53, height * .46, width * .62
+      );
+      glow.addColorStop(0, 'rgba(36, 216, 207, .17)');
+      glow.addColorStop(.5, 'rgba(92, 143, 105, .06)');
+      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = 'rgba(255, 240, 208, .045)';
+      ctx.lineWidth = 1;
+      for (let y = 260; y < height; y += 86) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+    }
+
+    function drawPusher(push) {
+      const y = 105 + push * 80;
+      const x = 210;
+      const w = width - 420;
+
+      ctx.fillStyle = 'rgba(0, 0, 0, .42)';
+      roundedRect(x + 12, y + 16, w, 118, 26);
+      ctx.fill();
+      ctx.fillStyle = '#cbbd9d';
+      roundedRect(x, y, w, 112, 24);
+      ctx.fill();
+      ctx.fillStyle = '#fff0cf';
+      roundedRect(x + 10, y + 8, w - 20, 62, 15);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 103, 95, .74)';
+      roundedRect(x + 18, y + 12, w - 36, 10, 5);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(7, 19, 24, .18)';
+      roundedRect(x + 18, y + 80, w - 36, 18, 9);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 240, 208, .52)';
+      for (let dot = x + 32; dot < x + w - 20; dot += 28) {
+        ctx.beginPath();
+        ctx.arc(dot, y + 48, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawChip(item, time, push) {
+      const image = images[item.image % images.length];
+      if (!image) return;
+      const wave = Math.sin(
+        item.row * .85 + time * .7 + item.phase * .15
+      );
+      const x = item.x + wave * push * (5 + item.row * .3);
+      const y = item.y + push * (10 + item.row * 1.35);
+      const radius = item.radius;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(item.angle +
+        wave * push * .075);
+      ctx.fillStyle = 'rgba(0, 0, 0, .32)';
+      ctx.beginPath();
+      ctx.ellipse(3, 6, radius * .94, radius * .92, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = .86;
+      ctx.drawImage(image, -radius, -radius, radius * 2, radius * 2);
+      ctx.restore();
+    }
+
+    function render(now) {
+      const time = (now / 1000) % duration;
+      const cycle = (time % 5) / 5;
+      const push = .5 - .5 * Math.cos(cycle * Math.PI * 2);
+      ctx.clearRect(0, 0, width, height);
+      drawBackground();
+      drawPusher(push);
+      field.forEach(item => drawChip(item, time, push));
+
+      const vignette = ctx.createRadialGradient(
+        width / 2, height / 2, width * .2,
+        width / 2, height / 2, width * .72
+      );
+      vignette.addColorStop(0, 'rgba(0,0,0,0)');
+      vignette.addColorStop(1, 'rgba(2,7,10,.75)');
+      ctx.fillStyle = vignette;
+      ctx.fillRect(0, 0, width, height);
+      requestAnimationFrame(render);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    Promise.all(sources.map((source, index) => new Promise(resolve => {
+      const image = new Image();
+      image.onload = () => {
+        images[index] = image;
+        resolve();
+      };
+      image.onerror = () => resolve();
+      image.src = source;
+    }))).then(() => {
+      buildField();
+      document.body.dataset.ready = 'true';
+      requestAnimationFrame(render);
+    });
+  </script>
+</body>
+</html>

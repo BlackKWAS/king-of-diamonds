@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN" class="desktop-shell casino-force-motion">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>三轴老虎机实时动画预览</title>
+  <link rel="stylesheet" href="../../game/shared/fonts.css">
+  <link rel="stylesheet" href="../../game/shared/desktop.css">
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: #08070b;
+    }
+
+  </style>
+</head>
+<body>
+  <script>
+    window.__DEFER_SLOT_LOADER__ = true;
+    window.__CASINO_FORCE_MOTION__ = true;
+    window.__SLOT_LOADER_PREVIEW_MUTED__ = true;
+  </script>
+  <script src="../../game/shared/desktop-behavior.js"></script>
+  <script>
+    async function playSlotPreview() {
+      await window.CasinoLoader.showRealtime({
+        admin: true,
+        engine: 'web',
+        fps: 60,
+      });
+      window.setTimeout(playSlotPreview, 700);
+    }
+
+    window.addEventListener('load', playSlotPreview, { once: true });
+  </script>
+</body>
+</html>

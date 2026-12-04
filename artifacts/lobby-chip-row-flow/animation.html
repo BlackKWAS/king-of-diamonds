@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <script>
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d');
+    const duration = 10;
+    const sources = [
+      '../../assets/ui/chips/chip-purple-500.png',
+      '../../assets/ui/chips/high-stakes/chip-marble-white-1000.png',
+      '../../assets/ui/chips/high-stakes/chip-emerald-2000.png',
+      '../../assets/ui/chips/high-stakes/chip-ultramarine-5000.png',
+      '../../assets/ui/chips/high-stakes/chip-deep-red-10000.png',
+      '../../assets/ui/chips/high-stakes/chip-marble-black-50000.png',
+    ];
+    const images = [];
+    const rows = [
+      { y: .24, dx: 1, dy: -.26, cycles: 3, phase: .05, offset: -13 },
+      { y: .36, dx: -1, dy: -.18, cycles: 4, phase: .48, offset: 15 },
+      { y: .48, dx: .88, dy: .34, cycles: 3, phase: .18, offset: -8 },
+      { y: .61, dx: -1, dy: .27, cycles: 4, phase: .66, offset: 10 },
+      { y: .73, dx: .8, dy: -.38, cycles: 3, phase: .31, offset: 14 },
+      { y: .86, dx: -1, dy: -.3, cycles: 4, phase: .78, offset: -12 },
+    ];
+    let width = 0;
+    let height = 0;
+
+    function resize() {
+      const scale = Math.min(2, devicePixelRatio || 1);
+      width = innerWidth;
+      height = innerHeight;
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    }
+
+    function roundedRect(x, y, w, h, radius) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, radius);
+    }
+
+    function drawBackground() {
+      const gradient = ctx.createLinearGradient(0, 0, width, height);
+      gradient.addColorStop(0, '#071318');
+      gradient.addColorStop(.48, '#0d2826');
+      gradient.addColorStop(1, '#080c16');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+
+      const glow = ctx.createRadialGradient(
+        width * .52, height * .47, 20,
+        width * .52, height * .47, width * .6
+      );
+      glow.addColorStop(0, 'rgba(36, 216, 207, .16)');
+      glow.addColorStop(.5, 'rgba(86, 138, 105, .055)');
+      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    function drawPusher() {
+      const x = 210;
+      const y = 82;
+      const w = width - 420;
+      ctx.fillStyle = 'rgba(0, 0, 0, .4)';
+      roundedRect(x + 12, y + 15, w, 86, 24);
+      ctx.fill();
+      ctx.fillStyle = '#cbbd9d';
+      roundedRect(x, y, w, 82, 24);
+      ctx.fill();
+      ctx.fillStyle = '#fff0cf';
+      roundedRect(x + 10, y + 8, w - 20, 48, 15);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 103, 95, .75)';
+      roundedRect(x + 18, y + 12, w - 36, 9, 5);
+      ctx.fill();
+    }
+
+    function drawChip(image, x, y, angle) {
+      const radius = 41;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = 'rgba(0, 0, 0, .3)';
+      ctx.beginPath();
+      ctx.ellipse(2, 7, radius * .92, radius * .42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = .84;
+      ctx.drawImage(image, -radius, -radius, radius * 2, radius * 2);
+      ctx.restore();
+    }
+
+    function drawRow(row, time) {
+      const length = Math.hypot(row.dx, row.dy);
+      const dx = row.dx / length;
+      const dy = row.dy / length;
+      const spacing = 68;
+      const offset = (
+        (time / duration) * row.cycles + row.phase
+      ) % 1 * spacing;
+      const centerX = width * .5;
+      const centerY = height * row.y;
+
+      for (let lane = 0; lane < 2; lane++) {
+        for (let index = -15; index < 50; index++) {
+          const along = index * spacing + offset - lane * spacing * .45;
+          const perpendicular = (lane - .5) * 45 + row.offset;
+          const x = centerX + dx * along - dy * perpendicular +
+            Math.sin(time * .7 + index + row.y * 20) * 2;
+          const y = centerY + dy * along + dx * perpendicular +
+            Math.cos(time * .6 + index + row.y * 17) * 2;
+          if (x < -70 || x > width + 70 || y < 210 || y > height + 70) {
+            continue;
+          }
+          const imageIndex = (
+            index + lane * 3 + Math.round(row.y * 20)
+          ) % images.length;
+          const image = images[(imageIndex + images.length) % images.length];
+          drawChip(
+            image,
+            x,
+            y,
+            Math.sin(time * .45 + index * .7) * .055
+          );
+        }
+      }
+    }
+
+    function render(now) {
+      const time = (now / 1000) % duration;
+      ctx.clearRect(0, 0, width, height);
+      drawBackground();
+      drawPusher();
+      rows.forEach(row => drawRow(row, time));
+
+      const vignette = ctx.createRadialGradient(
+        width / 2, height / 2, width * .2,
+        width / 2, height / 2, width * .72
+      );
+      vignette.addColorStop(0, 'rgba(0,0,0,0)');
+      vignette.addColorStop(1, 'rgba(2,7,10,.72)');
+      ctx.fillStyle = vignette;
+      ctx.fillRect(0, 0, width, height);
+      requestAnimationFrame(render);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    Promise.all(sources.map(source => new Promise(resolve => {
+      const image = new Image();
+      image.onload = () => {
+        images.push(image);
+        resolve();
+      };
+      image.onerror = () => resolve();
+      image.src = source;
+    }))).then(() => {
+      document.body.dataset.ready = 'true';
+      requestAnimationFrame(render);
+    });
+  </script>
+</body>
+</html>

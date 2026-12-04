@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="1050" viewBox="0 0 750 1050">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf5e6"/>
+      <stop offset="1" stop-color="#eadfc4"/>
+    </linearGradient>
+  </defs>
+  <rect width="750" height="1050" rx="52" fill="url(#paper)" stroke="#1b1b1f" stroke-width="10"/>
+  <rect x="24" y="24" width="702" height="1002" rx="38" fill="none" stroke="#7a1f2b" stroke-width="5"/>
+  <g fill="none" stroke="#1b1b1f" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="375" cy="360" r="118"/>
+    <path d="M305 325c22-48 58-67 70-35 12-32 48-13 70 35"/>
+    <path d="M285 465c30-58 60-88 90-88s60 30 90 88"/>
+  </g>
+  <text x="375" y="690" fill="#1b1b1f" text-anchor="middle"
+    font-family="Georgia, serif" font-size="112" font-weight="700">JOKER</text>
+  <text x="375" y="800" fill="#7a1f2b" text-anchor="middle"
+    font-family="Georgia, serif" font-size="48" letter-spacing="8">SMALL</text>
+  <text x="70" y="145" fill="#1b1b1f" text-anchor="middle"
+    font-family="Georgia, serif" font-size="56" font-weight="700">J</text>
+  <text x="680" y="950" fill="#1b1b1f" text-anchor="middle"
+    font-family="Georgia, serif" font-size="56" font-weight="700">J</text>
+</svg>

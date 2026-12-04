@@ -1,0 +1,40 @@
+# 系统与临时文件
+Thumbs.db
+Desktop.ini
+*.tmp
+
+# 未来 Godot 导出与缓存
+export/
+.godot/
+
+# Desktop build cache and generated portable releases
+desktop/.cache/
+release/
+godot/.cache/
+godot/.tools/
+godot/.godot/
+godot/export/
+.tools/
+
+# 本地测试证据、截图、录屏和临时输出
+/artifacts/
+/output/
+/tmp/
+*.log
+
+# 代码健康检查与 Python 工具缓存
+__pycache__/
+*.py[cod]
+
+# 自动冒烟测试生成的预览图
+/*-preview.png
+/game/*.png
+/game/5-card-draw/*.png
+
+# Godot 重新导入时自动生成的元数据
+/godot/**/*.import
+/godot/**/preview.png
+/godot/**/*-preview.png
+
+# PowerShell 将输出重定向到 $null 时误建的本地文件
+$null

@@ -1,0 +1,78 @@
+@font-face {
+  font-family: "League Gothic";
+  src: url("../../assets/fonts/LeagueGothic-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "League Spartan";
+  src: url("../../assets/fonts/LeagueSpartan-Bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Smiley Sans";
+  src: url("../../assets/fonts/SmileySans-Oblique.woff2") format("woff2");
+  font-style: oblique;
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* 新字体使用按当前界面文字生成的本地子集，缺失字符自动回退系统中文字体。 */
+@font-face {
+  font-family: "Bodoni Moda";
+  src: url("../../assets/fonts/BodoniModa-LatinSubset.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poiret One";
+  src: url("../../assets/fonts/PoiretOne-LatinSubset.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ZCOOL XiaoWei";
+  src: url("../../assets/fonts/ZCOOLXiaoWei-CNSubset.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "LXGW WenKai Mono TC";
+  src: url("../../assets/fonts/LXGWWenKai-CNSubset.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --palette-felt: #14432F;
+  --palette-ochre: #D4AF37;
+  --palette-ivory: #F2E7C9;
+  --palette-burgundy: #7A1F2B;
+  --palette-charcoal: #1B1B1F;
+  --palette-emerald: #35D69A;
+  --gold-hi: #F7E7A0;
+  --gold-mid: #D4AF37;
+  --gold-low: #8A6D1F;
+  --gold-metal: linear-gradient(180deg, #F9EDB8 0%, #E6C86A 30%, #B8912F 52%, #DDBB5D 68%, #8A6D1F 100%);
+  --font-display-latin: "League Gothic", "League Spartan", Impact, sans-serif;
+  --font-display-serif: "Bodoni Moda", Georgia, "Times New Roman", serif;
+  --font-display-deco: "Poiret One", "League Gothic", sans-serif;
+  --font-numeric: "League Spartan", "League Gothic", "Arial Narrow", sans-serif;
+  --font-display-cn: "Smiley Sans", "Microsoft YaHei", sans-serif;
+  --font-display-cn-serif: "ZCOOL XiaoWei", "Smiley Sans", "Microsoft YaHei", serif;
+  --font-narrative-cn: "LXGW WenKai Mono TC", "KaiTi", "Microsoft YaHei", serif;
+  --font-body: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-ui: "Microsoft YaHei", "PingFang SC", sans-serif;
+}

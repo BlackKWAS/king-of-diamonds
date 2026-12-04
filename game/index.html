@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>方块K · 游戏大厅</title>
+  <link rel="stylesheet" href="shared/fonts.css">
+  <link rel="stylesheet" href="shared/lobby.css?v=drift-2">
+  <link rel="stylesheet" href="shared/lobby-card-fan.css">
+  <link rel="stylesheet" href="shared/profile.css">
+  <link rel="stylesheet" href="shared/desktop.css">
+</head>
+<body class="lobby-page">
+  <div class="lobby-chip-motion-bg" aria-hidden="true"></div>
+  <main class="lobby">
+    <header class="lobby-head">
+      <div class="lobby-brand" aria-label="方块K · KING OF DIAMONDS">
+        <span class="lobby-brand-mark" aria-hidden="true">K<i>♦</i></span>
+        <span class="lobby-brand-copy">
+          <strong>方块K</strong>
+          <small>KING OF DIAMONDS</small>
+        </span>
+      </div>
+      <div class="lobby-stamp">PRIVATE GAMES · No. 21</div>
+    </header>
+    <section class="lobby-hero" aria-labelledby="lobby-title">
+      <div class="lobby-hero-copy">
+        <div class="lobby-eyebrow">
+          <span>LOCAL CARD HOUSE</span>
+          <i></i>
+          <span>EST. 1936</span>
+        </div>
+        <h1 id="lobby-title">
+          <span class="hero-title-cn">方块K</span>
+          <span class="hero-title-en">KING</span>
+          <span class="hero-title-en hero-title-en-small">OF DIAMONDS</span>
+        </h1>
+      </div>
+      <div class="lobby-hero-art">
+        <span class="hero-spark hero-spark-a" aria-hidden="true">✦</span>
+        <span class="hero-spark hero-spark-b" aria-hidden="true">✦</span>
+        <div class="hero-card-stack" role="button" tabindex="0"
+          aria-label="五张正面手牌整齐叠放，点击开扇"
+          aria-pressed="true">
+          <div class="hero-fan-card" data-fan-card="ten">
+            <div class="hero-fan-card-inner">
+              <img class="hero-fan-face" src="../assets/cards/10D.png" alt="" draggable="false">
+            </div>
+          </div>
+          <div class="hero-fan-card" data-fan-card="jack">
+            <div class="hero-fan-card-inner">
+              <img class="hero-fan-face" src="../assets/cards/JD.png" alt="" draggable="false">
+            </div>
+          </div>
+          <div class="hero-fan-card" data-fan-card="queen">
+            <div class="hero-fan-card-inner">
+              <img class="hero-fan-face" src="../assets/cards/QD.png" alt="" draggable="false">
+            </div>
+          </div>
+          <div class="hero-fan-card" data-fan-card="king">
+            <div class="hero-fan-card-inner">
+              <img class="hero-fan-face" src="../assets/cards/KD.png" alt="" draggable="false">
+            </div>
+          </div>
+          <div class="hero-fan-card" data-fan-card="ace">
+            <div class="hero-fan-card-inner">
+              <img class="hero-fan-face" src="../assets/cards/AD.png" alt="" draggable="false">
+            </div>
+          </div>
+        </div>
+        <div class="hero-chip-stack" aria-hidden="true">
+          <img class="hero-chip hero-chip-small" src="../assets/ui/chips/high-stakes/chip-marble-white-1000.png" alt="">
+          <img class="hero-chip" src="../assets/ui/chips/high-stakes/chip-marble-black-50000.png" alt="">
+        </div>
+        <span class="hero-card-hint" aria-live="polite">点击开扇</span>
+      </div>
+    </section>
+    <nav class="lobby-action-bar" aria-label="大厅快捷操作">
+      <button class="lobby-action lobby-action-start" type="button"
+        data-lobby-action="start" aria-haspopup="dialog">
+        <span class="lobby-action-en">PLAY</span>
+        <strong>开始游戏</strong>
+        <span class="lobby-action-arrow" aria-hidden="true">→</span>
+      </button>
+      <button class="lobby-action" type="button"
+        data-lobby-action="settings" aria-haspopup="dialog">
+        <span class="lobby-action-en">OPTIONS</span>
+        <strong>选项</strong>
+      </button>
+      <button class="lobby-action" type="button" data-lobby-action="profile">
+        <span class="lobby-action-en">PROFILE</span>
+        <strong>配置</strong>
+      </button>
+      <button class="lobby-action lobby-action-favorite" type="button"
+        data-lobby-action="favorites">
+        <span class="lobby-action-en">COLLECTION</span>
+        <strong>收藏</strong>
+        <em>累计牌局</em>
+      </button>
+    </nav>
+    <div class="lobby-game-picker" id="lobby-game-picker" hidden>
+      <section class="lobby-mode-panel" role="dialog" aria-modal="true"
+        aria-labelledby="lobby-mode-title">
+        <header class="lobby-mode-head">
+          <div>
+            <span class="lobby-section-kicker">SELECT A TABLE</span>
+            <h2 id="lobby-mode-title">选择牌桌</h2>
+          </div>
+          <button class="lobby-modal-close" type="button"
+            data-close-modal="game-picker">关闭</button>
+        </header>
+        <p class="lobby-mode-note lobby-mode-note-paused">
+          从下面选择一张牌桌直接开局。十一种牌局均可本地游玩，带“半成品”标记的玩法仍在继续完善。
+        </p>
+        <section class="game-grid secondary-grid lobby-mode-grid">
+      <a class="game-card primary paused deprioritized" data-href="5-card-draw/index.html" data-mark="5"
+        aria-disabled="true" tabindex="-1">
+        <span class="tag">主力玩法</span>
+        <h2>五张抽牌扑克</h2>
+        <div class="en">Five-Card Draw</div>
+        <p>每人五张牌，一轮下注后自由换 0–5 张，再下注并摊牌。完整保留发牌、开扇、喝酒、抽烟与多人 AI。</p>
+        <span class="enter">进入牌桌 <b>→</b></span>
+      </a>
+      <a class="game-card ready spotlight" href="texas-holdem/index.html" data-mark="T">
+        <span class="tag">完整可玩</span>
+        <h2>德州扑克</h2>
+        <div class="en">Texas Hold'em</div>
+        <p>四轮下注、主池与边池、常驻荷官、逐人摊牌、收池动画与 AI 语音均已接入。用两张底牌和五张公共牌中最好的五张牌决胜负。</p>
+        <span class="enter">进入牌桌 <b>→</b></span>
+      </a>
+      <a class="game-card ready" href="blackjack/index.html" data-mark="21">
+        <span class="tag">可玩</span>
+        <h2>21 点</h2>
+        <div class="en">Blackjack</div>
+        <p>五名玩家对庄家，要牌或停牌。A 可算 1 或 11，庄家 17 点停牌，Blackjack 按 3:2 赔付。</p>
+        <span class="enter">进入牌桌 <b>→</b></span>
+      </a>
+      <a class="game-card ready" href="guandan/index.html" data-mark="掼">
+        <span class="tag">四 人 二 队</span>
+        <h2>掼蛋</h2>
+        <div class="en">GUANDAN · FOUR PLAYERS · TWO TEAMS</div>
+        <p>双副牌 · 级牌 · 队友协作</p>
+        <span class="enter">进入牌桌 <b>→</b></span>
+      </a>
+      <a class="game-card ready paused deprioritized" data-href="zha-jin-hua/index.html" data-mark="三"
+        aria-disabled="true" tabindex="-1">
+        <span class="tag">半成品</span>
+        <h2>炸金花</h2>
+        <div class="en">Three-Card Poker</div>
+        <p>豹子、同花顺、金花、顺子、对子、单张。可选择闷牌或看牌，看牌后下注额翻倍。</p>
+        <span class="enter">进入牌桌 →</span>
+      </a>
+      <a class="game-card ready paused deprioritized" data-href="stud-poker/index.html" data-mark="5"
+        aria-disabled="true" tabindex="-1">
+        <span class="tag">半成品</span>
+        <h2>梭哈</h2>
+        <div class="en">Five-Card Stud</div>
+        <p>一张暗牌加四张明牌，按四轮下注逐步亮牌，最后以五张牌组成最佳牌型争夺底池。</p>
+        <span class="enter">进入牌桌 →</span>
+      </a>
+      <a class="game-card ready paused deprioritized" data-href="thirteen-water/index.html" data-mark="13"
+        aria-disabled="true" tabindex="-1">
+        <span class="tag">半成品</span>
+        <h2>十三水</h2>
+        <div class="en">Thirteen Water</div>
+        <p>十三张分成前墩、中墩、后墩，经过倒水校验后逐墩比牌，支持 2–4 人。</p>
+        <span class="enter">进入牌桌 →</span>
+      </a>
+      <a class="game-card ready paused deprioritized" data-href="dou-dizhu/index.html" data-mark="地"
+        aria-disabled="true" tabindex="-1">
+        <span class="tag">半成品</span>
+        <h2>斗地主</h2>
+        <div class="en">Dou Dizhu</div>
+        <p>三人叫地主、三张底牌、顺子、飞机、炸弹和王炸，地主与农民阵营结算。</p>
+        <span class="enter">进入牌桌 →</span>
+      </a>
+      <a class="game-card ready paused deprioritized" data-href="pao-de-kuai/index.html" data-mark="快"
+        aria-disabled="true" tabindex="-1">
+        <span class="tag">半成品</span>
+        <h2>跑得快</h2>
+        <div class="en">Pao De Kuai</div>
+        <p>2–4 人无王快牌，点击选牌接牌，先出完手牌者赢得底池。</p>
+        <span class="enter">进入牌桌 →</span>
+      </a>
+      <a class="game-card ready paused deprioritized" data-href="bullfight/index.html" data-mark="牛"
+        aria-disabled="true" tabindex="-1">
+        <span class="tag">半成品</span>
+        <h2>斗牛</h2>
+        <div class="en">Bullfight</div>
+        <p>五张牌任取三张凑十，比较牛几与牛牛，庄家轮换并按倍数结算。</p>
+        <span class="enter">进入牌桌 →</span>
+      </a>
+      <a class="game-card ready paused deprioritized" data-href="san-gong/index.html" data-mark="公"
+        aria-disabled="true" tabindex="-1">
+        <span class="tag">半成品</span>
+        <h2>三公</h2>
+        <div class="en">San Gong</div>
+        <p>三张牌点数比庄闲，J/Q/K 组成三公，支持 2–10 人与轮换坐庄。</p>
+        <span class="enter">进入牌桌 →</span>
+      </a>
+        </section>
+      </section>
+    </div>
+    <div class="lobby-settings-modal" id="lobby-settings-modal" hidden>
+      <section class="lobby-settings-panel" role="dialog" aria-modal="true"
+        aria-labelledby="lobby-settings-title">
+        <header class="lobby-mode-head">
+          <div>
+            <span class="lobby-section-kicker">HOUSE OPTIONS</span>
+            <h2 id="lobby-settings-title">选项</h2>
+          </div>
+          <button class="lobby-modal-close" type="button"
+            data-close-modal="settings">关闭</button>
+        </header>
+        <p class="lobby-mode-note">
+          设置保存在当前本地档案；进入牌桌后继续生效。
+        </p>
+        <div class="lobby-settings-list">
+          <label class="lobby-setting-range">
+            <span><b>总音量</b><output data-volume-label>100%</output></span>
+            <input type="range" min="0" max="100" step="1"
+              value="100" data-profile-setting="five-card-draw-master-volume"
+              data-setting-default="1">
+          </label>
+          <label class="lobby-setting-row lobby-frame-rate">
+            <span>游戏帧率</span>
+            <select data-frame-rate aria-label="游戏帧率">
+              <option value="30">30 FPS</option>
+              <option value="60" selected>60 FPS</option>
+              <option value="120">120 FPS</option>
+            </select>
+          </label>
+          <label class="lobby-setting-range">
+            <span><b>环境音乐</b><output data-music-label>18%</output></span>
+            <input type="range" min="0" max="100" step="1"
+              value="18" data-profile-setting="five-card-draw-bgm-volume"
+              data-setting-default="0.18">
+          </label>
+          <div class="lobby-setting-row">
+            <span>环境音乐开关</span>
+            <button class="lobby-setting-toggle" type="button"
+              data-toggle-setting="five-card-draw-bgm-enabled">开</button>
+          </div>
+          <div class="lobby-setting-row">
+            <span>语音播报</span>
+            <button class="lobby-setting-toggle" type="button"
+              data-toggle-setting="five-card-draw-voice-enabled">开</button>
+          </div>
+          <div class="lobby-setting-row">
+            <span>牌型提示</span>
+            <button class="lobby-setting-toggle" type="button"
+              data-toggle-setting="night-card-room-hand-hints">开</button>
+          </div>
+          <button class="lobby-fullscreen" type="button"
+            data-lobby-action="fullscreen">切换全屏（F11）</button>
+          <button class="lobby-quit" type="button"
+            data-lobby-action="quit-game">退出游戏</button>
+        </div>
+      </section>
+    </div>
+    <div class="lobby-collection-modal" id="lobby-collection-modal" hidden>
+      <section class="lobby-collection-panel" role="dialog" aria-modal="true"
+        aria-labelledby="lobby-collection-title">
+        <header class="lobby-mode-head">
+          <div>
+            <span class="lobby-section-kicker">COLLECTION LEDGER</span>
+            <h2 id="lobby-collection-title">收藏与统计</h2>
+          </div>
+          <button class="lobby-modal-close" type="button"
+            data-close-modal="collection">关闭</button>
+        </header>
+        <p class="lobby-mode-note">
+          统计跟随当前本地档案保存。收藏品和成就将在后续版本继续加入。
+        </p>
+        <div class="lobby-collection-grid">
+          <article class="lobby-collection-stat">
+            <span>累计牌局</span>
+            <strong data-collection-hands>0</strong>
+            <small data-collection-note>完成一手并进入结算后记录一次</small>
+          </article>
+          <article class="lobby-collection-stat">
+            <span>胜场</span>
+            <strong data-collection-wins>0</strong>
+            <small data-collection-win-rate>胜率 0%</small>
+          </article>
+          <article class="lobby-collection-stat">
+            <span>最高底池</span>
+            <strong data-collection-best-pot>0</strong>
+            <small>单手赢下的最大底池</small>
+          </article>
+          <article class="lobby-collection-stat">
+            <span>最长连胜</span>
+            <strong data-collection-streak>0</strong>
+            <small>连续获胜的手数</small>
+          </article>
+          <article class="lobby-collection-stat lobby-collection-best-hand">
+            <span>最大牌型</span>
+            <strong data-collection-best-hand>暂无记录</strong>
+            <small data-collection-best-hand-note>赢下或摊牌后记录</small>
+          </article>
+        </div>
+      </section>
+    </div>
+    <div class="lobby-toast" role="status" aria-live="polite" hidden></div>
+    <footer class="lobby-foot">
+      <span>十一种玩法均可离线游玩 · 全部素材本地加载</span>
+      <span data-app-version>v0.0.0 · 主力玩法优先</span>
+    </footer>
+  </main>
+  <script src="shared/lobby-chip-motion.js?v=drift-2"></script>
+  <script src="shared/desktop-behavior.js"></script>
+  <script src="shared/player-profile.js"></script>
+  <script src="shared/profile-ui.js"></script>
+  <script src="shared/card-fan-layout.js"></script>
+  <script src="shared/lobby-card-fan.js"></script>
+  <script src="shared/lobby-actions.js"></script>
+</body>
+</html>

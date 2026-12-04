@@ -1,0 +1,110 @@
+/* 大厅主视觉手牌：完整复用五张抽牌的翻面、逐张开扇和圆弧节奏。 */
+.lobby-hero-art {
+  isolation: isolate;
+}
+
+.hero-card-stack {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+
+.hero-card-stack.is-dragging {
+  cursor: grabbing;
+}
+
+.hero-fan-card {
+  position: absolute;
+  left: 50%;
+  top: 19px;
+  width: 120px;
+  height: 168px;
+  margin-left: -60px;
+  transform-origin: 50% 92%;
+  will-change: transform;
+}
+
+.hero-fan-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.hero-fan-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 8px;
+  object-fit: cover;
+  pointer-events: none;
+  box-shadow:
+    7px 8px 0 rgba(2, 11, 16, .9),
+    0 14px 24px rgba(0, 0, 0, .36);
+}
+
+.hero-card-stack.is-dragging .hero-fan-card {
+  transition-duration: .08s;
+}
+
+.hero-card-stack:focus-visible {
+  outline: 2px solid var(--lobby-mint);
+  outline-offset: 7px;
+  border-radius: 16px;
+}
+
+.hero-card-stack[data-fan-arc="true"] .hero-fan-card {
+  filter: drop-shadow(0 0 7px rgba(53, 214, 154, .18));
+}
+
+.hero-chip-stack {
+  z-index: 2;
+  transition: transform .42s cubic-bezier(.2, .72, .28, 1);
+}
+
+.hero-card-stack.is-revealed ~ .hero-chip-stack {
+  transform: translate(3px, -2px) rotate(1deg);
+}
+
+.hero-card-hint {
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  z-index: 8;
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 240, 208, .5);
+  border-radius: 999px;
+  background: rgba(7, 19, 24, .78);
+  color: rgba(255, 240, 208, .84);
+  box-shadow: 3px 3px 0 rgba(2, 11, 16, .72);
+  font-size: 9px;
+  letter-spacing: .06em;
+  opacity: .46;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.lobby-hero-art:hover .hero-card-hint,
+.hero-card-stack:focus-visible ~ .hero-card-hint {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (max-width: 1120px) {
+  .hero-fan-card {
+    width: 104px;
+    height: 146px;
+    margin-left: -52px;
+  }
+
+  .hero-card-hint {
+    bottom: 1px;
+  }
+}
+

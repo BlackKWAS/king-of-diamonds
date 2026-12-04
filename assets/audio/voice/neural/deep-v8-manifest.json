@@ -1,0 +1,20 @@
+{
+  "kind": "edge-deep-voice-pack",
+  "version": 8,
+  "voices": {
+    "christopher": {
+      "voice": "en-US-ChristopherNeural",
+      "pitch": "-10Hz"
+    },
+    "guy": {
+      "voice": "en-US-GuyNeural",
+      "pitch": "-16Hz"
+    },
+    "ryan": {
+      "voice": "en-GB-RyanNeural",
+      "pitch": "-12Hz"
+    }
+  },
+  "clip_count_per_voice": 284,
+  "amount_policy": "raise 10-2000 by 10"
+}

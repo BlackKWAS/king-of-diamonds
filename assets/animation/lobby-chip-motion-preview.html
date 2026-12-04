@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>大厅筹码运动特效预览</title>
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #06110f;
+    }
+
+    .lobby-chip-motion-bg {
+      position: fixed;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="lobby-chip-motion-bg" aria-hidden="true"></div>
+  <script src="../../game/shared/lobby-chip-motion.js"></script>
+  <script>
+    window.addEventListener('load', () => {
+      window.LobbyChipMotion.start();
+    });
+  </script>
+</body>
+</html>

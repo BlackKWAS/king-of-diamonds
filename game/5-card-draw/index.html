@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>五张抽牌扑克 · 方块K</title>
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="../shared/desktop.css">
+<style>
+  :root {
+    --card-back-filter: none;
+    --card-back-image: url('../../assets/cards/card_back.png');
+    --action-glow: #00ff66;
+    --action-glow-soft: rgba(0, 255, 102, .78);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    background:
+      radial-gradient(ellipse at 50% 34%, rgba(212, 175, 55, .055), transparent 45%),
+      radial-gradient(ellipse at center, #14304F 0%, #0A1B30 64%, #050B14 100%);
+    font-family: var(--font-body);
+    color: var(--palette-ivory);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 7px 9px 9px;
+  }
+  #setup { display: none !important; flex-direction: column; align-items: center; gap: 14px; }
+  #setup h1 {
+    margin: 0;
+    color: var(--palette-ivory);
+    font: 50px/.95 var(--font-display-cn);
+    font-style: oblique;
+    letter-spacing: 2px;
+  }
+  #setup p { margin: 2px 0; }
+  #setup .tip { color: #c9c1ab; font-size: 13px; }
+  #setupButtons { display: flex; gap: 14px; flex-wrap: wrap; }
+  #setupButtons button { font-size: 18px; padding: 14px 26px; }
+
+  #table { width: 100%; max-width: 1800px; }
+  .layout {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+    justify-content: center;
+  }
+  .main { flex: 1; min-width: 0; }
+  .controls-panel {
+    width: 250px;
+    flex: 0 0 250px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .controls-panel .toggle { width: 100%; }
+  .game-status-card {
+    padding: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    border-radius: 8px;
+    border: 1px solid rgba(212, 175, 55, .28);
+    background: rgba(16, 21, 18, .82);
+  }
+  .game-status-phase {
+    color: var(--palette-ivory);
+    font: 20px/1 var(--font-display-cn);
+    font-style: oblique;
+  }
+  .game-status-meta {
+    color: #cfc7b0;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .game-status-progress {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .game-status-step {
+    padding: 3px 6px;
+    border: 1px solid rgba(212, 175, 55, .18);
+    border-radius: 999px;
+    color: #8f8979;
+    font-size: 9px;
+  }
+  .game-status-step.active {
+    color: var(--palette-ivory);
+    border-color: var(--palette-ochre);
+    background: rgba(122, 31, 43, .35);
+  }
+  .game-status-step.complete {
+    color: #b8cdbf;
+    border-color: rgba(53, 214, 154, .3);
+  }
+  .settings-panel {
+    padding: 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(212, 175, 55, .36);
+    background: rgba(16, 21, 18, .88);
+  }
+  .settings-panel > .toggle + .toggle { margin-top: 6px; }
+  .settings-title {
+    margin-bottom: 8px;
+    color: var(--palette-ivory);
+    font-size: 14px;
+  }
+  .settings-volume-label {
+    display: flex;
+    justify-content: space-between;
+    color: #cfc7b0;
+    font-size: 12px;
+  }
+  .frame-rate-select {
+    width: 100%;
+    min-height: 34px;
+    margin-top: 7px;
+    border: 1px solid rgba(212, 175, 55, .38);
+    border-radius: 5px;
+    background: var(--palette-charcoal);
+    color: var(--palette-ivory);
+    font: 700 12px/1 var(--font-body);
+  }
+  #bgmVolume {
+    width: 100%;
+    margin: 8px 0 9px;
+    accent-color: var(--palette-ochre);
+    cursor: pointer;
+  }
+  #bgmToggle {
+    min-height: 34px;
+    font-size: 13px;
+  }
+  .settings-divider {
+    height: 1px;
+    margin: 10px 0;
+    background: rgba(212, 175, 55, .22);
+  }
+  .settings-panel .card-back-picker {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .game-hall-link {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 8px;
+    text-align: center;
+    color: var(--palette-ivory);
+    text-decoration: none;
+    background: rgba(27, 27, 31, .62);
+    border: 1px solid rgba(212, 175, 55, .38);
+    font-size: 13px;
+  }
+  .game-hall-link:hover { color: #fff; border-color: rgba(212, 175, 55, .75); }
+  .log-panel {
+    width: 200px;
+    flex: 0 0 200px;
+    display: flex;
+    flex-direction: column;
+    background: rgba(27, 27, 31, .8);
+    border-radius: 5px;
+    padding: 9px 10px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+  }
+  .log-title {
+    width: 100%;
+    margin: 0 0 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    text-align: left;
+    font-size: 14px;
+    color: var(--palette-ochre);
+  }
+  .log-title:hover:not(:disabled) {
+    color: var(--palette-ivory);
+    filter: none;
+    transform: none;
+  }
+  .log-content {
+    flex: 1;
+    min-height: 0;
+  }
+  .log-panel > details {
+    flex: 0 0 auto;
+    max-width: none;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid rgba(212, 175, 55, .18);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  #scene {
+    position: relative;
+    width: 100%;
+    height: calc(100vh - 125px);
+    min-height: 620px;
+  }
+  .felt {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 68%;
+    height: 58%;
+    transform: translate(-50%, -50%) perspective(1100px) rotateX(6deg);
+    transform-origin: 50% 50%;
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse at 42% 30%, rgba(212, 175, 55, .2), transparent 54%),
+      url('../../assets/ui/rosewood-edge.jpg') center / 135% 135%;
+    box-shadow:
+      0 16px 0 rgba(30, 17, 8, .86),
+      0 28px 50px rgba(0, 0, 0, .62);
+    filter: saturate(.82) brightness(.72);
+    z-index: 1;
+  }
+  .felt::after {
+    content: "";
+    position: absolute;
+    inset: 14px 17px;
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse at 50% 38%, rgba(53, 214, 154, .09) 0%, rgba(20, 67, 47, .66) 54%, rgba(27, 27, 31, .92) 100%),
+      linear-gradient(rgba(20, 67, 47, .84), rgba(27, 27, 31, .9)),
+      url('../../assets/ui/baize-green.jpg') center / 420px 420px;
+    background-blend-mode: normal, multiply, luminosity;
+    border: 1px solid rgba(212, 175, 55, .42);
+    box-shadow:
+      inset 0 0 78px rgba(0, 0, 0, .6),
+      inset 0 0 0 4px rgba(255, 235, 198, .07),
+      0 0 0 3px rgba(34, 17, 8, .75);
+  }
+  #seatLayer { position: absolute; inset: 0; pointer-events: none; }
+  #bankLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    pointer-events: none;
+  }
+  .bank-stack {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    filter: drop-shadow(0 4px 5px rgba(27, 27, 31, .55));
+  }
+  .bank-columns {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 8px;
+    min-height: 50px;
+    padding-bottom: 18px;
+  }
+  .bank-column {
+    position: relative;
+    width: 66px;
+    height: var(--stack-height, 50px);
+  }
+  .bank-chip {
+    position: absolute;
+    left: 0;
+    bottom: var(--chip-bottom, 0);
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background-color: transparent;
+    background-image: var(--chip-image);
+    background-size: 100% 100%;
+    box-shadow: 0 3px 5px rgba(27, 27, 31, .62);
+  }
+  .bank-denom {
+    position: absolute;
+    left: 50%;
+    bottom: -15px;
+    transform: translateX(-50%);
+    color: var(--palette-ivory);
+    font: 11px/1 var(--font-display-latin);
+    text-shadow: 0 1px 3px #000;
+    white-space: nowrap;
+  }
+  .bank-total {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(27, 27, 31, .76);
+    border: 1px solid rgba(212, 175, 55, .34);
+    color: var(--palette-ochre);
+    font-size: 11px;
+  }
+  .bank-stack.empty { opacity: .42; }
+  #dealerBuck {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border: 2px solid rgba(212, 175, 55, .82);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 36%, rgba(53, 214, 154, .18), transparent 50%),
+      radial-gradient(circle, #245840 0%, #17372b 70%, #101d18 100%);
+    transform: translate(-50%, -50%);
+    z-index: 18;
+    pointer-events: none;
+    box-shadow:
+      inset 0 0 0 3px rgba(212, 175, 55, .12),
+      inset 0 0 12px rgba(0, 0, 0, .62),
+      0 4px 9px rgba(0, 0, 0, .6);
+    transition: left .5s ease, top .5s ease;
+  }
+  #dealerBuck::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 1px solid rgba(242, 231, 201, .22);
+    border-radius: 50%;
+  }
+  #dealerBuck .dealer-token-mark {
+    position: relative;
+    z-index: 1;
+    color: var(--palette-ochre);
+    font: 21px/.9 Georgia, "Times New Roman", serif;
+    text-shadow: 0 2px 2px rgba(0, 0, 0, .72);
+  }
+  #showdownLayer {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    width: 96%;
+    transform: translate(-50%, -50%);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 18px;
+    justify-items: center;
+    align-items: center;
+    z-index: 11;
+    pointer-events: none;
+  }
+  .showdown-hand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .showdown-cards { display: flex; gap: 3px; justify-content: center; }
+  .showdown-card {
+    width: 82px;
+    height: 116px;
+    border-radius: 7px;
+    object-fit: cover;
+    box-shadow: 0 5px 12px rgba(0, 0, 0, .58);
+    animation: card-spread .42s cubic-bezier(.2, .7, .3, 1) backwards;
+  }
+  #showdownLayer[data-count="1"] .showdown-card {
+    width: 108px;
+    height: 151px;
+  }
+  #showdownLayer[data-count="2"] .showdown-card {
+    width: 92px;
+    height: 129px;
+  }
+  .showdown-hand.winner .showdown-card {
+    outline: 2px solid var(--palette-emerald);
+    outline-offset: 1px;
+  }
+  .showdown-hand.settled .showdown-card { animation: none; }
+  .sd-label {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(27, 27, 31, .72);
+    font-size: 13px;
+    color: var(--palette-ivory);
+    white-space: nowrap;
+  }
+  @keyframes card-spread {
+    from { opacity: 0; transform: translateY(-18px) scale(.6) rotate(-8deg); }
+    to { opacity: 1; transform: none; }
+  }
+  #scene.showdown-mode #pot,
+  #scene.showdown-mode #deck,
+  #scene.showdown-mode #chipPile { opacity: 0; }
+  .seat-marker {
+    position: absolute;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: var(--palette-ivory);
+    font-size: 12px;
+  }
+  .seat-chair {
+    position: relative;
+    width: 136px;
+    height: 136px;
+    z-index: 2;
+    overflow: hidden;
+    border: 3px solid rgba(212, 175, 55, .82);
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow:
+      inset 0 0 0 2px rgba(242, 231, 201, .78),
+      0 8px 18px rgba(27, 27, 31, .68);
+  }
+  .seat-chair::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    z-index: 5;
+    pointer-events: none;
+    border: 1px solid rgba(242, 231, 201, .72);
+    border-radius: 50%;
+  }
+  .seat-chair .avatar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: none;
+    width: 136px;
+    height: 136px;
+    z-index: 2;
+    border: 3px solid rgba(212, 175, 55, .72);
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 30%;
+    box-shadow: 0 5px 12px rgba(27, 27, 31, .62);
+  }
+  .seat-name {
+    position: relative;
+    z-index: 8;
+    max-width: 132px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .player-uid {
+    position: relative;
+    z-index: 8;
+    max-width: 132px;
+    overflow: hidden;
+    color: rgba(242, 231, 201, .46);
+    font: 8px/1.2 Consolas, "Courier New", monospace;
+    letter-spacing: .02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .version-badge {
+    position: fixed;
+    left: 10px;
+    bottom: 8px;
+    z-index: 120;
+    padding: 4px 7px;
+    border: 1px solid rgba(212, 175, 55, .34);
+    border-radius: 4px;
+    background: rgba(7, 19, 15, .72);
+    color: rgba(242, 231, 201, .58);
+    font: 9px/1 Consolas, "Courier New", monospace;
+    letter-spacing: .06em;
+    pointer-events: none;
+  }
+  .trace-watermark {
+    position: fixed;
+    left: 10px;
+    bottom: 28px;
+    z-index: 120;
+    max-width: min(360px, calc(100vw - 20px));
+    overflow: hidden;
+    color: rgba(242, 231, 201, .34);
+    font: 10px/1.2 Consolas, "Courier New", monospace;
+    letter-spacing: .08em;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .72);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .ai-style-badge {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: rgba(122, 31, 43, .55);
+    border: 1px solid rgba(212, 175, 55, .4);
+    color: var(--palette-ivory);
+    font-size: 10px;
+  }
+  .seat-chips { color: var(--palette-ochre); font-size: 11px; }
+  .seat-hand {
+    position: relative;
+    z-index: 8;
+    min-height: 14px;
+    color: #cfc7b0;
+    font-size: 11px;
+  }
+  .seat-marker .seat-hand { color: var(--palette-ivory); font-weight: bold; }
+  .seat-cards {
+    position: relative;
+    z-index: 8;
+    width: 34px;
+    height: 40px;
+    margin-top: 2px;
+  }
+  .seat-cards .mini-card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 30px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, .25);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .45);
+    background: #143326;
+  }
+  .seat-cards .mini-card.winner { outline: 2px solid var(--palette-emerald); outline-offset: 1px; }
+  .seat-marker.acting .seat-chair {
+    filter:
+      brightness(1.14) saturate(1.35)
+      drop-shadow(0 0 2px rgba(0, 255, 102, 1))
+      drop-shadow(0 0 7px rgba(0, 255, 102, .96))
+      drop-shadow(0 0 18px var(--action-glow-soft));
+  }
+  .seat-marker.folded { opacity: .55; }
+  .seat-marker.bankrupt { opacity: .4; }
+  .human-marker {
+    left: 7%;
+    top: 96%;
+    transform: translate(-50%, -100%);
+    z-index: auto;
+  }
+
+  #drink {
+    position: absolute;
+    left: 33%;
+    top: 59%;
+    width: 54px;
+    height: 84px;
+    z-index: 16;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transform-origin: 50% 90%;
+  }
+  #drink[hidden],
+  #smokingSet[hidden] {
+    display: none !important;
+  }
+  .glass {
+    position: relative;
+    width: 46px;
+    height: 52px;
+    overflow: visible;
+  }
+  .glass-body {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6));
+    pointer-events: none;
+  }
+  .drink-label { font-size: 11px; color: var(--palette-ivory); white-space: nowrap; }
+  #drink.drinking { animation: drink-sip .85s ease; }
+  @keyframes drink-sip {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    22% { transform: translate(-10px, -58px) rotate(-22deg) scale(1.05); }
+    48% { transform: translate(-12px, -62px) rotate(-34deg) scale(1.05); }
+    72% { transform: translate(-4px, -22px) rotate(-8deg); }
+    100% { transform: translate(0, 0) rotate(0deg); }
+  }
+  #drink.refilling .glass { animation: refill-pulse .55s ease; }
+  @keyframes refill-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+  .bubble {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    z-index: 4;
+    background: rgba(255, 240, 180, .8);
+    animation: bubble-up .7s ease forwards;
+  }
+  @keyframes bubble-up {
+    from { opacity: .9; transform: translateY(0) scale(.8); }
+    to { opacity: 0; transform: translateY(-28px) scale(1.2); }
+  }
+
+  #smokingSet {
+    position: absolute;
+    left: 67%;
+    top: 59%;
+    width: 144px;
+    height: 88px;
+    transform: translate(-50%, -50%);
+    z-index: 17;
+    cursor: pointer;
+    pointer-events: auto;
+    user-select: none;
+    outline: none;
+  }
+  #smokingSet:focus-visible {
+    filter: drop-shadow(0 0 5px rgba(255, 214, 102, .9));
+  }
+  #cigarettePack {
+    position: absolute;
+    left: 4px;
+    bottom: 12px;
+    width: 42px;
+    height: 68px;
+    z-index: 2;
+    object-fit: contain;
+    filter:
+      sepia(.16) saturate(.86) contrast(.97)
+      drop-shadow(0 2px 3px rgba(0, 0, 0, .62));
+    transform-origin: 50% 100%;
+    transition: transform .2s ease, filter .2s ease;
+  }
+  #smokingSet:hover #cigarettePack { transform: translateY(-3px) rotate(-2deg); }
+  #smokingSet.drawing #cigarettePack {
+    animation: cigarette-pack-shake .55s ease;
+  }
+  #smokeAshtray {
+    position: absolute;
+    right: 0;
+    bottom: 4px;
+    width: 86px;
+    height: 54px;
+    z-index: 2;
+  }
+  #cigaretteStick {
+    position: absolute;
+    right: 11px;
+    top: 18px;
+    width: 78px;
+    height: 11px;
+    z-index: 5;
+    object-fit: contain;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .45));
+    opacity: 0;
+    transform: translate(-28px, -27px) rotate(-72deg) scale(.35);
+    transform-origin: 12% 50%;
+    transition: transform .55s cubic-bezier(.2, .75, .3, 1), opacity .18s ease;
+  }
+  #smokingSet.active #cigaretteStick {
+    opacity: 1;
+    transform: translate(0, 0) rotate(-4deg) scale(1);
+  }
+  #smokeEmber {
+    position: absolute;
+    right: 9px;
+    top: 23px;
+    width: 6px;
+    height: 6px;
+    z-index: 6;
+    border-radius: 50%;
+    opacity: 0;
+    background: #ffb22f;
+    box-shadow: 0 0 4px #ff5a16, 0 0 9px rgba(255, 104, 27, .65);
+  }
+  #smokingSet.lit #smokeEmber {
+    opacity: 1;
+    animation: cigarette-ember .72s ease-in-out infinite;
+  }
+  .smoke-wisp {
+    position: absolute;
+    right: 23px;
+    bottom: 43px;
+    width: 14px;
+    height: 14px;
+    z-index: 4;
+    border: 0;
+    border-radius: 44% 56% 48% 52%;
+    background: radial-gradient(circle at 42% 38%,
+      rgba(242, 242, 232, .72) 0%,
+      rgba(220, 224, 214, .32) 42%,
+      rgba(205, 210, 202, .08) 66%,
+      transparent 72%);
+    filter: blur(1.2px);
+    opacity: 0;
+    pointer-events: none;
+  }
+  #smokingSet.lit .smoke-wisp {
+    animation: cigarette-smoke 2.2s ease-out infinite;
+  }
+  #smokingSet.lit .smoke-wisp:nth-of-type(2) { animation-delay: .45s; }
+  #smokingSet.lit .smoke-wisp:nth-of-type(3) { animation-delay: .9s; }
+  #smokingSet.lit .smoke-wisp:nth-of-type(4) { animation-delay: 1.35s; }
+  #smokingSet.lit .smoke-wisp:nth-of-type(5) { animation-delay: 1.8s; }
+  #smokeLabel {
+    position: absolute;
+    left: 50%;
+    bottom: -8px;
+    transform: translateX(-50%);
+    color: var(--palette-ivory);
+    font-size: 11px;
+    white-space: nowrap;
+    text-shadow: 0 1px 3px #000;
+  }
+  #smokingButts {
+    position: absolute;
+    right: 21px;
+    bottom: 23px;
+    width: 48px;
+    height: 15px;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .smoked-butt {
+    position: absolute;
+    width: 16px;
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #d7c7a4 0 70%, #7c4b29 70%);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .55);
+    animation: butt-drop .35s ease-out backwards;
+  }
+  @keyframes cigarette-pack-shake {
+    0%, 100% { transform: translateY(-3px) rotate(-2deg); }
+    28% { transform: translateY(-7px) rotate(5deg); }
+    52% { transform: translateY(-4px) rotate(-6deg); }
+    76% { transform: translateY(-6px) rotate(2deg); }
+  }
+  @keyframes cigarette-ember {
+    0%, 100% { transform: scale(.85); opacity: .72; }
+    50% { transform: scale(1.25); opacity: 1; }
+  }
+  @keyframes cigarette-smoke {
+    0% { opacity: 0; transform: translate(0, 3px) scale(.5) rotate(0deg); }
+    25% { opacity: .95; }
+    65% { opacity: .5; }
+    100% { opacity: 0; transform: translate(10px, -56px) scale(3) rotate(35deg); }
+  }
+  @keyframes butt-drop {
+    from { opacity: 0; transform: translateY(-8px) rotate(-20deg) scale(.5); }
+    to { opacity: 1; transform: translateY(0) rotate(var(--butt-rot, -8deg)) scale(1); }
+  }
+
+  #deck {
+    position: absolute;
+    left: 50%;
+    top: 36%;
+    width: 44px;
+    height: 62px;
+    transform: translate(-50%, -50%);
+    z-index: 12;
+    pointer-events: none;
+    transition: left .45s ease, top .45s ease, opacity .3s ease;
+  }
+  .deck-card {
+    position: absolute;
+    inset: 0;
+    border-radius: 5px;
+    background: var(--card-back-image) center / cover;
+    border: 1px solid rgba(255, 255, 255, .3);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .45);
+    filter: var(--card-back-filter);
+  }
+  .deck-card.c1 { transform: translate(-5px, 4px) rotate(-4deg); }
+  .deck-card.c2 { transform: translate(-2px, 2px) rotate(-2deg); }
+  .deck-card.c3 { transform: translate(1px, 0) rotate(0deg); }
+  #discardPile {
+    position: absolute;
+    left: 54.5%;
+    top: 36%;
+    width: 44px;
+    height: 62px;
+    transform: translate(-50%, -50%);
+    z-index: 11;
+    pointer-events: none;
+  }
+  #discardCards { position: absolute; inset: 0; }
+  #discardPile.empty::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px dashed rgba(242, 231, 201, .24);
+    border-radius: 5px;
+    background: rgba(27, 27, 31, .12);
+  }
+  .discarded-card {
+    position: absolute;
+    inset: 0;
+    border-radius: 5px;
+    background: var(--card-back-image) center / cover;
+    border: 1px solid rgba(255, 255, 255, .24);
+    box-shadow: 0 3px 7px rgba(0, 0, 0, .42);
+    filter: var(--card-back-filter);
+    transform: translate(var(--discard-x, 0), var(--discard-y, 0))
+      rotate(var(--discard-rot, 0deg));
+  }
+  #discardLabel {
+    position: absolute;
+    left: 50%;
+    top: 66px;
+    width: 100px;
+    transform: translateX(-50%);
+    text-align: center;
+    color: #bcb29c;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  #opponents { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+  .opp {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    background: rgba(9, 22, 38, .78);
+    border: 2px solid rgba(255, 255, 255, .1);
+    border-radius: 12px;
+    padding: 6px 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    pointer-events: auto;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .opp.acting {
+    border-color: var(--action-glow);
+    box-shadow:
+      0 0 0 2px rgba(0, 255, 102, 1),
+      0 0 8px rgba(0, 255, 102, .96),
+      0 0 20px rgba(0, 255, 102, .82),
+      0 0 34px rgba(0, 255, 102, .52);
+  }
+  .opp.cards-only { background: transparent; border: none; padding: 0; }
+  .opp.folded { opacity: .55; }
+  .opp.bankrupt { opacity: .4; }
+  .opp-head {
+    font-size: 13px; color: var(--palette-ivory); white-space: nowrap;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .avatar {
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    background: #143326;
+    border: 2px solid rgba(255, 255, 255, .25);
+  }
+  .seat-chair .hand-avatar {
+    top: 0;
+    width: 136px;
+    height: 136px;
+    border: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 30%;
+    background: #ffffff;
+    box-shadow:
+      inset 0 0 0 1px rgba(212, 175, 55, .22),
+      0 7px 14px rgba(27, 27, 31, .68);
+    filter: none;
+  }
+  .seat-chair .opp-avatar {
+    top: 0;
+    width: 136px;
+    height: 136px;
+    flex: 0 0 136px;
+    border: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 30%;
+    background: #ffffff;
+    box-shadow:
+      inset 0 0 0 1px rgba(212, 175, 55, .2),
+      0 7px 14px rgba(27, 27, 31, .62);
+    filter: none;
+  }
+  .human-hand-row { position: relative; }
+  .opp-cards { display: flex; gap: 3px; }
+  .opp-cards.piling {
+    position: relative;
+    width: 40px;
+    height: 56px;
+  }
+  .opp-cards.piling .slot {
+    position: absolute;
+    left: 50%;
+    top: 0;
+  }
+  .opp-label { font-size: 12px; min-height: 16px; color: #cfc7b0; }
+
+  .pot {
+    position: absolute; left: 50%; top: 52%;
+    transform: translate(-50%, -50%);
+    background: rgba(27, 27, 31, .8);
+    border: 1px solid rgba(212, 175, 55, .45);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 17px; color: var(--palette-ochre);
+    z-index: 3; white-space: nowrap;
+    display: none;
+  }
+  .pot-side {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid rgba(212, 175, 55, .35);
+    border-radius: 7px;
+    background: rgba(27, 27, 31, .72);
+    color: var(--palette-ochre);
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  #chipPile {
+    position: absolute;
+    left: 50%;
+    top: 56%;
+    transform: translate(-50%, -50%);
+    width: 220px;
+    height: 118px;
+    z-index: 9;
+    pointer-events: none;
+  }
+  .pile-chip {
+    position: absolute;
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background-color: transparent;
+    background-image: var(--chip-image);
+    background-size: 100% 100%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .52);
+  }
+  #chipLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 22;
+    pointer-events: none;
+  }
+  .coin-burst-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 32;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .coin-burst {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 35% 28%,
+      #fff8cf 0 12%, #f6d36a 30%, #d4a017 58%, #8a5a00 100%);
+    box-shadow:
+      inset 0 0 0 2px rgba(255, 236, 160, .55),
+      inset 0 -2px 3px rgba(92, 53, 0, .55),
+      0 2px 5px rgba(0, 0, 0, .45);
+    will-change: transform, opacity;
+  }
+  .coin-burst::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    transform: translate(-50%, -50%) rotate(45deg);
+    background: rgba(122, 79, 0, .55);
+  }
+  .coin-flash {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle,
+      rgba(255, 240, 170, .85),
+      rgba(212, 175, 55, .3) 38%,
+      transparent 70%);
+    pointer-events: none;
+    animation: coin-flash .65s ease-out forwards;
+  }
+  @keyframes coin-flash {
+    from { opacity: .9; transform: translate(-50%, -50%) scale(.3); }
+    to { opacity: 0; transform: translate(-50%, -50%) scale(1.6); }
+  }
+  .bet-chip {
+    position: absolute;
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background-color: transparent;
+    background-image: var(--chip-image);
+    background-size: 100% 100%;
+    box-shadow: 0 3px 7px rgba(0, 0, 0, .56);
+  }
+  #hint {
+    width: 92%;
+    margin: 4px auto 0;
+    text-align: center;
+    font-size: 15px;
+    color: var(--palette-ivory);
+    min-height: 26px;
+    padding: 4px 16px;
+    background: rgba(27, 27, 31, .56);
+    border-radius: 999px;
+  }
+  .win-amount-popup {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    z-index: 32;
+    padding: 8px 18px;
+    transform: translate(-50%, -50%);
+    border: 2px solid var(--palette-ochre);
+    border-radius: 999px;
+    background: rgba(11, 25, 19, .96);
+    color: var(--palette-ochre);
+    font: 36px/1 var(--font-display-latin);
+    text-shadow: 0 3px 8px rgba(0, 0, 0, .8);
+    box-shadow:
+      0 0 0 4px rgba(212, 175, 55, .12),
+      0 12px 28px rgba(0, 0, 0, .55);
+    pointer-events: none;
+    animation: win-amount-pop 1.7s ease-out forwards;
+  }
+  @keyframes win-amount-pop {
+    0% { opacity: 0; transform: translate(-50%, -20%) scale(.55); }
+    18% { opacity: 1; transform: translate(-50%, -55%) scale(1.12); }
+    35% { transform: translate(-50%, -50%) scale(1); }
+    78% { opacity: 1; transform: translate(-50%, -66%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -105%) scale(.94); }
+  }
+
+  #humanSeat {
+    position: absolute; left: 50%; bottom: 2px;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    z-index: 5;
+  }
+  .hand { display: flex; gap: 10px; }
+  #playerHand {
+    position: relative;
+    width: 640px;
+    height: 200px;
+  }
+  #playerHand .slot {
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    transform-origin: left bottom; /* 扇形圆心：牌的左下角 */
+    transition: transform .28s cubic-bezier(.2, .7, .3, 1), box-shadow .2s ease;
+    will-change: transform;
+  }
+  #playerHand.draggable { cursor: grab; touch-action: none; }
+  #playerHand.dragging { cursor: grabbing; }
+  @keyframes flip-all-in {
+    from { transform: rotateY(90deg); opacity: .4; }
+    to { transform: rotateY(0); opacity: 1; }
+  }
+  #playerHand.flip-all .slot img { animation: flip-all-in .34s ease; }
+  .slot {
+    width: 104px; height: 146px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, .2);
+    transition: transform .15s ease;
+    perspective: 600px;
+  }
+  .slot.empty { background: transparent; }
+  .slot.small { width: 40px; height: 56px; border-radius: 5px; }
+  .slot img {
+    width: 100%; height: 100%; border-radius: 10px;
+    box-shadow: 0 3px 8px rgba(0,0,0,.45); display: block;
+    transition: transform .14s ease;
+    backface-visibility: hidden;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  img.card-back-img { filter: var(--card-back-filter); }
+  img.card-face-img { filter: sepia(.16) saturate(.88) brightness(.98); }
+  .slot.small img { border-radius: 5px; }
+  .slot.clickable { cursor: pointer; }
+  .slot.clickable:hover { transform: translateY(-8px); }
+  .slot.selected img { outline: 3px solid var(--palette-ochre); }
+  .slot.winner img { outline: 3px solid var(--palette-emerald); }
+  .chips { font-size: 13px; color: var(--palette-ochre); }
+  .label { font-size: 15px; min-height: 20px; color: #cfc7b0; }
+  .rank { font-size: 14px; min-height: 20px; color: var(--palette-emerald); }
+  .hand-rank { margin: 2px 0; text-align: center; }
+  .swipe-hint {
+    font-size: 13px; min-height: 18px; color: var(--palette-ivory);
+    animation: swipe-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes swipe-pulse {
+    0%, 100% { opacity: .55; }
+    50% { opacity: 1; }
+  }
+
+  /* 飞行中的牌 */
+  .fly-card {
+    position: absolute;
+    background-image: var(--card-back-image);
+    background-size: 100% 100%;
+    border-radius: 5px;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, .55);
+    pointer-events: none;
+    z-index: 30;
+    will-change: transform;
+    filter: var(--card-back-filter);
+  }
+  @keyframes card-land-inertia {
+    0% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    100% {
+      transform: translate(var(--inertia-x), var(--inertia-y))
+        rotate(var(--inertia-rot));
+    }
+  }
+  .slot img.card-land-inertia {
+    animation: card-land-inertia var(--inertia-duration, 240ms)
+      cubic-bezier(.12, .72, .2, 1) both;
+    transform-origin: 50% 50%;
+    will-change: transform;
+  }
+
+  .card-back-picker {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(27, 27, 31, .72);
+    border: 1px solid rgba(212, 175, 55, .26);
+  }
+  .back-picker-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    color: var(--palette-ivory);
+    font-size: 13px;
+  }
+  #backColorLabel { color: #cfc7b0; font-size: 12px; }
+  .back-swatches {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .back-design-picker {
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px solid rgba(212, 175, 55, .18);
+  }
+  #backDesignLabel { color: #cfc7b0; font-size: 12px; }
+  .back-design-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .controls-panel button.back-design-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 6px 8px;
+    border-radius: 7px;
+    color: var(--palette-ivory);
+    background: rgba(27, 27, 31, .62);
+    border: 1px solid transparent;
+  }
+  .controls-panel button.back-design-button:hover {
+    background: rgba(122, 31, 43, .32);
+    color: #fff;
+  }
+  .controls-panel button.back-design-button.selected {
+    border-color: var(--palette-ochre);
+    box-shadow: 0 0 0 1px rgba(212, 175, 55, .36);
+  }
+  .back-design-thumb {
+    width: 22px;
+    height: 31px;
+    flex: 0 0 22px;
+    border-radius: 2px;
+    background-position: center;
+    background-size: 100% 100%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+  }
+  .back-design-thumb.classic {
+    background-image: url('../../assets/cards/card_back.png');
+  }
+  .back-design-thumb.ornate {
+    background-image: url('../../assets/cards/card_back-ornate.svg');
+  }
+  .controls-panel button.back-swatch {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    padding: 5px 7px;
+    border-radius: 7px;
+    color: var(--palette-ivory);
+    background: rgba(27, 27, 31, .62);
+    border: 1px solid transparent;
+  }
+  .controls-panel button.back-swatch:hover {
+    background: rgba(122, 31, 43, .32);
+    color: #fff;
+  }
+  .controls-panel button.back-swatch.selected {
+    border-color: var(--palette-ochre);
+    box-shadow: 0 0 0 1px rgba(212, 175, 55, .36);
+  }
+  .swatch-card {
+    width: 19px;
+    height: 27px;
+    flex: 0 0 19px;
+    border-radius: 2px;
+    background: var(--card-back-image) center / 100% 100%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+  }
+  .back-swatch[data-back="blue"] .swatch-card {
+    background-image: url('../../assets/cards/card_back.png');
+  }
+  .back-swatch[data-back="burgundy"] .swatch-card {
+    background-image: url('../../assets/cards/card_back-members-band-oxblood.svg');
+  }
+  .back-swatch[data-back="green"] .swatch-card {
+    background-image: url('../../assets/cards/card_back-members-band-forest.svg');
+  }
+  .back-swatch[data-back="charcoal"] .swatch-card {
+    background-image: url('../../assets/cards/card_back-members-band-graphite.svg');
+  }
+  .swatch-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .chip-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 8px 10px;
+    border-radius: 5px;
+    background: rgba(27, 27, 31, .72);
+    border: 1px solid rgba(212, 175, 55, .26);
+    color: #cfc7b0;
+    font-size: 11px;
+  }
+  .chip-key span { display: flex; align-items: center; gap: 4px; }
+  .chip-key i {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+
+  /* AI 行动气泡 */
+  .action-bubble {
+    position: absolute;
+    transform: translate(-50%, 0);
+    background: rgba(27, 27, 31, .94);
+    border: 1px solid var(--palette-ochre);
+    color: var(--palette-ivory);
+    font-size: 13px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+    z-index: 26;
+    pointer-events: none;
+    animation: bubble-in .18s ease;
+    transition: opacity .4s ease;
+  }
+  .action-bubble.fade { opacity: 0; }
+  @keyframes bubble-in {
+    from { opacity: 0; transform: translate(-50%, 6px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+
+  .test-panel {
+    width: 100%; background: rgba(27, 27, 31, .82);
+    border: 1px solid rgba(212, 175, 55, .28);
+    border-radius: 8px; padding: 8px 12px; margin-top: 0;
+    font-size: 13px;
+  }
+  .test-status {
+    color: var(--palette-emerald); margin-bottom: 6px;
+    font-family: Consolas, "Courier New", monospace;
+  }
+  .test-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+  .test-buttons button { font-size: 13px; padding: 6px 12px; background: #263845; color: var(--palette-ivory); }
+  .test-buttons button:hover { background: #365163; }
+  .test-opp-money {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    color: #cfc7b0;
+  }
+  .test-opp-money label { flex: 0 0 auto; font-size: 12px; color: #9fb9aa; }
+  .test-opp-money select {
+    min-width: 0;
+    flex: 1;
+    padding: 5px 6px;
+    border: 1px solid rgba(212, 175, 55, .28);
+    border-radius: 6px;
+    background: var(--palette-charcoal);
+    color: var(--palette-ivory);
+    font: inherit;
+  }
+  .test-opp-money button {
+    flex: 0 0 auto;
+    padding: 6px 9px;
+    background: #263845;
+    color: var(--palette-ivory);
+    font-size: 12px;
+  }
+  .test-opp-money button:hover { background: #365163; }
+  .test-note { color: #9b927e; margin-top: 6px; font-size: 12px; }
+  #buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 1px 0 2px; }
+  .bet-sizing {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 17px 5px 10px;
+    border: 1px solid rgba(212, 175, 55, .55);
+    border-radius: 8px;
+    background: rgba(27, 27, 31, .9);
+    color: var(--palette-ivory);
+  }
+  .bet-caption { font-size: 13px; color: #d9cfb4; white-space: nowrap; }
+  .bet-sizing input {
+    width: 82px;
+    box-sizing: border-box;
+    padding: 7px 8px;
+    border: 1px solid rgba(242, 231, 201, .36);
+    border-radius: 6px;
+    outline: none;
+    background: #101512;
+    color: var(--palette-ivory);
+    font: inherit;
+    font-size: 15px;
+    text-align: right;
+  }
+  .bet-sizing input:focus {
+    border-color: var(--palette-ochre);
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, .16);
+  }
+  .bet-sizing input[aria-invalid="true"] {
+    border-color: #c9535f;
+    box-shadow: 0 0 0 2px rgba(122, 31, 43, .24);
+  }
+  .bet-sizing button { padding: 7px 12px; white-space: nowrap; }
+  .bet-sizing.dragging button { cursor: ns-resize; }
+  .bet-gauge {
+    position: absolute;
+    right: 5px;
+    top: -16px;
+    bottom: -16px;
+    width: 4px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(242, 231, 201, .16);
+    box-shadow: inset 0 0 0 1px rgba(212, 175, 55, .24);
+  }
+  .bet-gauge::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--bet-progress, 0%);
+    background: linear-gradient(#f0cf70, #b07819);
+    transition: height .08s linear;
+  }
+  .bet-sizing.dragging .bet-gauge {
+    background: rgba(242, 231, 201, .3);
+    box-shadow: 0 0 8px rgba(212, 175, 55, .5);
+  }
+  .bet-sizing.pending {
+    border-color: var(--palette-emerald);
+  }
+  .bet-cancel {
+    padding: 5px 8px;
+    color: var(--palette-ivory);
+    background: var(--palette-charcoal);
+    border: 1px solid rgba(122, 31, 43, .8);
+    font-size: 12px;
+  }
+  .bet-cancel:hover:not(:disabled) {
+    background: var(--palette-burgundy);
+  }
+  button {
+    font: inherit; font-size: 15px; padding: 9px 18px; border: none; border-radius: 8px;
+    background: var(--gold-metal);
+    color: var(--palette-charcoal); cursor: pointer;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .5),
+      inset 0 -1px 0 rgba(0, 0, 0, .28),
+      inset 0 0 0 1px rgba(27, 27, 31, .45),
+      0 2px 6px rgba(0, 0, 0, .3);
+  }
+  button:hover:not(:disabled) { filter: brightness(1.08); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.toggle {
+    background: var(--palette-charcoal);
+    color: var(--palette-ivory);
+    border: 1px solid rgba(212, 175, 55, .55);
+  }
+  button.toggle:hover { background: #2a2a30; }
+  button.toggle.on {
+    background: #173f31;
+    box-shadow: inset 0 0 0 2px rgba(53, 214, 154, .72),
+      0 0 9px rgba(53, 214, 154, .16);
+  }
+  .waiting { color: var(--palette-ivory); font-size: 15px; }
+  #log {
+    height: 100%; overflow-y: auto;
+    font-size: 13px; color: #cfc7b0;
+    padding: 2px 4px;
+  }
+  #log div { margin: 1px 0; }
+  details { margin-top: 8px; font-size: 13px; color: #cfc7b0; max-width: 660px; }
+  summary { cursor: pointer; color: var(--palette-ivory); }
+  @media (max-width: 1080px) {
+    .layout { flex-direction: column; }
+    .log-panel { width: 100%; flex: none; max-height: 140px; }
+    .controls-panel {
+      width: 100%;
+      flex: none;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .controls-panel .toggle { width: auto; flex: 1 1 160px; }
+    .card-back-picker { width: 250px; flex: 0 0 250px; }
+    .test-panel { flex: 1 0 100%; }
+  }
+</style>
+</head>
+<body>
+  <div id="setup" hidden>
+    <h1>五张抽牌扑克</h1>
+    <p>选择同桌人数（含你）：</p>
+    <div id="setupButtons">
+      <button data-n="2">2 人</button>
+      <button data-n="3">3 人</button>
+      <button data-n="4">4 人</button>
+      <button data-n="5">5 人</button>
+    </div>
+    <p class="tip">2–5 人同桌 · 初始筹码 5000 · 多种 AI 风格 · 支持 All-in</p>
+  </div>
+  <div id="table" style="display:none">
+    <div class="layout">
+      <aside class="log-panel">
+        <button id="logToggle" class="log-title" aria-expanded="false">▸ 牌局日志</button>
+        <div id="logContent" class="log-content" hidden>
+          <div id="log"></div>
+        </div>
+        <details>
+          <summary>规则说明</summary>
+          2–5 人同桌，各 5 张牌。每手底注 10，两轮下注（Check 过牌 / 自由下注 / 跟注 / 自由加注，每轮最多 3 次加注）。
+          下注金额须为 10 的倍数，首注至少 20，每次加注至少比当前注高 20，且不能超过剩余筹码。
+          每手由庄家担任荷官，从庄家左侧开始逐张发牌；看完全部手牌后开始第一轮下注；两轮之间换一次牌：任意 0–5 张，可全换。
+          摊牌比大小，多人同牌型平分底池。牌型从大到小：同花顺、四条、葫芦、同花、顺子、三条、两对、一对、高牌。筹码输光即结束。
+        </details>
+      </aside>
+      <div class="main">
+        <div id="scene">
+          <div class="felt"></div>
+          <div id="deck" aria-hidden="true">
+            <div class="deck-card c1"></div>
+            <div class="deck-card c2"></div>
+            <div class="deck-card c3"></div>
+          </div>
+          <div id="discardPile" class="empty" aria-label="弃牌堆">
+            <div id="discardCards"></div>
+            <span id="discardLabel">弃牌堆</span>
+          </div>
+          <div id="seatLayer"></div>
+          <div id="bankLayer" aria-hidden="true" hidden></div>
+          <div id="dealerBuck" role="img" aria-label="庄家按钮位" title="庄家">
+            <span class="dealer-token-mark">D</span>
+          </div>
+          <div id="showdownLayer"></div>
+          <div id="opponents"></div>
+          <div id="pot" class="pot">底池 0</div>
+          <div id="chipPile" aria-hidden="true"></div>
+          <div id="chipLayer" aria-hidden="true"></div>
+          <div id="coinBurstLayer" class="coin-burst-layer" aria-hidden="true"></div>
+          <div id="humanSeatMarker" class="seat-marker human-marker">
+            <div class="seat-chair">
+              <img class="avatar hand-avatar" src="../../assets/avatars/player.png" alt="你的头像">
+            </div>
+            <div id="playerLabel" class="seat-name"></div>
+            <div id="playerUid" class="player-uid"></div>
+            <div id="humanHandAnnouncement" class="seat-hand"></div>
+            <div class="seat-chips">筹码 <span id="playerChips">5000</span></div>
+          </div>
+          <div id="humanSeat">
+            <div id="swipeHint" class="swipe-hint"></div>
+            <div class="human-hand-row">
+              <div id="playerHand" class="hand"></div>
+            </div>
+            <div id="handRank" class="rank hand-rank"></div>
+          </div>
+          <div id="drink" title="点一下喝一口" hidden>
+            <div class="glass">
+              <img class="glass-body" src="../../assets/ui/whiskey-tumbler.png" alt="">
+            </div>
+            <div id="drinkLabel" class="drink-label">喝一口</div>
+          </div>
+          <div id="smokingSet" role="button" tabindex="0" hidden
+               aria-label="从烟盒取一支烟并点燃" title="点一支烟">
+            <img id="cigarettePack" src="../../assets/ui/cigarette-pack.png" alt="">
+            <img id="smokeAshtray" src="../../assets/ui/cigarette-ashtray.svg" alt="">
+            <img id="cigaretteStick" src="../../assets/ui/cigarette.png" alt="">
+            <span id="smokeEmber" aria-hidden="true"></span>
+            <span class="smoke-wisp" aria-hidden="true"></span>
+            <span class="smoke-wisp" aria-hidden="true"></span>
+            <span class="smoke-wisp" aria-hidden="true"></span>
+            <span class="smoke-wisp" aria-hidden="true"></span>
+            <span id="smokingButts" aria-hidden="true"></span>
+            <span id="smokeLabel">点一支烟</span>
+          </div>
+        </div>
+        <div id="hint"></div>
+        <div id="buttons"></div>
+      </div>
+      <aside class="controls-panel">
+        <a class="game-hall-link" href="../index.html">← 游戏大厅</a>
+        <div class="game-status-card">
+          <div id="statusPhase" class="game-status-phase">等待发牌</div>
+          <div id="statusMeta" class="game-status-meta">第 0 手 · 准备中</div>
+          <div id="statusProgress" class="game-status-progress"></div>
+          <div id="potSide" class="pot-side">底池 0</div>
+        </div>
+        <button id="settingsBtn" class="toggle" aria-expanded="false">设置</button>
+        <button id="testMenuBtn" class="toggle">测试菜单</button>
+        <div id="settingsPanel" class="settings-panel" style="display:none">
+          <div class="settings-title">游戏设置</div>
+          <button id="autoSortBtn" class="toggle on">自动理牌：开</button>
+          <button id="soundBtn" class="toggle on">音效：开</button>
+          <button id="voiceBtn" class="toggle on" aria-pressed="true">语音播报：开</button>
+          <button id="handHintsBtn" class="toggle on" aria-pressed="true">牌型提示：开</button>
+          <button id="fullscreenBtn" class="toggle">全屏（F11）</button>
+          <label class="settings-volume-label" for="frameRateSelect">
+            <span>游戏帧率</span>
+          </label>
+          <select id="frameRateSelect" class="frame-rate-select"
+                  aria-label="游戏帧率">
+            <option value="30">30 FPS</option>
+            <option value="60" selected>60 FPS</option>
+            <option value="120">120 FPS</option>
+          </select>
+          <div class="settings-divider"></div>
+          <label class="settings-volume-label" for="masterVolume">
+            <span>总音量</span>
+            <span id="masterVolumeValue">100%</span>
+          </label>
+          <input id="masterVolume" type="range" min="0" max="100" step="1" value="100"
+                 aria-label="游戏总音量">
+          <label class="settings-volume-label" for="bgmVolume">
+            <span>环境音乐</span>
+            <span id="bgmVolumeValue">18%</span>
+          </label>
+          <input id="bgmVolume" type="range" min="0" max="100" step="1" value="18"
+                 aria-label="环境音乐音量">
+          <button id="bgmToggle" class="toggle on" aria-pressed="true">环境音乐：开</button>
+          <label class="settings-volume-label" for="voiceVolume">
+            <span>语音播报</span>
+            <span id="voiceVolumeValue">85%</span>
+          </label>
+          <input id="voiceVolume" type="range" min="0" max="100" step="1" value="85"
+                 aria-label="语音播报音量">
+          <div class="settings-divider"></div>
+          <div class="card-back-picker" role="group" aria-label="牌背颜色">
+            <div class="back-picker-title">
+              <span>牌背配色</span>
+              <span id="backColorLabel">海军蓝</span>
+            </div>
+            <div class="back-swatches">
+              <button class="back-swatch selected" data-back="blue"
+                      aria-label="海军蓝" aria-pressed="true">
+                <span class="swatch-card"></span><span class="swatch-name">海军蓝</span>
+              </button>
+              <button class="back-swatch" data-back="burgundy"
+                      aria-label="酒红" aria-pressed="false">
+                <span class="swatch-card"></span><span class="swatch-name">酒红</span>
+              </button>
+              <button class="back-swatch" data-back="green"
+                      aria-label="墨绿" aria-pressed="false">
+                <span class="swatch-card"></span><span class="swatch-name">墨绿</span>
+              </button>
+              <button class="back-swatch" data-back="charcoal"
+                      aria-label="石墨" aria-pressed="false">
+                <span class="swatch-card"></span><span class="swatch-name">石墨</span>
+              </button>
+            </div>
+            <div class="back-design-picker">
+              <div class="back-picker-title">
+                <span>牌背款式</span>
+                <span id="backDesignLabel">会员色带</span>
+              </div>
+              <div class="back-design-options" role="group" aria-label="牌背款式">
+                <button class="back-design-button selected" data-design="classic"
+                        aria-label="会员色带" aria-pressed="true">
+                  <span class="back-design-thumb classic"></span>
+                  <span class="swatch-name">会员</span>
+                </button>
+                <button class="back-design-button" data-design="ornate"
+                        aria-label="雕花牌背" aria-pressed="false">
+                  <span class="back-design-thumb ornate"></span>
+                  <span class="swatch-name">雕花</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="chip-key" aria-label="筹码面值">
+          <span><i style="background-image:url('../../assets/ui/chips/chip-purple-500.png')"></i>紫 500</span>
+          <span><i style="background-image:url('../../assets/ui/chips/chip-cyan-10.png')"></i>蓝 10</span>
+          <span><i style="background-image:url('../../assets/ui/chips/chip-green-20.png')"></i>绿 20</span>
+          <span><i style="background-image:url('../../assets/ui/chips/chip-blue-50.png')"></i>红 50</span>
+          <span><i style="background-image:url('../../assets/ui/chips/chip-black-100.png')"></i>黑 100</span>
+        </div>
+        <div id="testPanel" class="test-panel" style="display:none">
+          <div id="testStatus" class="test-status"></div>
+          <div class="test-opp-money">
+            <label for="testOppSeat">对手加筹码</label>
+            <select id="testOppSeat">
+              <option value="1">对手1</option>
+              <option value="2">对手2</option>
+              <option value="3">对手3</option>
+              <option value="4">对手4</option>
+            </select>
+            <button id="testAddOppChips">+500</button>
+          </div>
+          <div class="test-buttons">
+            <button id="testAddChips">你 +500</button>
+            <button id="testSkipPeek">跳过看牌</button>
+            <button id="testSpeed">速度 ×1</button>
+            <button id="testAutoPlay">AI 托管：关</button>
+            <button id="testFullAuto">全自动：关</button>
+            <select id="testSlotEngine" aria-label="实时老虎机渲染引擎">
+              <option value="dom">实时引擎：DOM</option>
+              <option value="canvas">实时引擎：Canvas</option>
+              <option value="web">实时引擎：Web Anim</option>
+            </select>
+            <button id="testSlotVideo">实时渲染老虎机</button>
+            <button id="testReset">重新开桌</button>
+          </div>
+          <div class="test-note">测试功能，仅用于开发调试</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+  <div id="traceWatermark" class="trace-watermark"></div>
+  <div id="versionBadge" class="version-badge">v0.0.0</div>
+  <script src="../shared/desktop-behavior.js"></script>
+  <script src="../shared/card-fan-layout.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
