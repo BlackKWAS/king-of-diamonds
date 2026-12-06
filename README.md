@@ -6,6 +6,19 @@
 
 当前版本：`v0.3.0`。版本规则见 [docs/release-versioning.md](docs/release-versioning.md)。
 
+## 第一代公开版与素材出处
+
+这是方块 K 第一代的 2026 年 12 月 4 日桌面交接版，软件内的版本号为 `v0.3.0`。本项目用于个人非营利的游戏制作练习。
+
+| 游戏中看到或听到的素材 | 出处 |
+| --- | --- |
+| 扑克牌 | Austin Gabriel 的 *Public Domain and CC0 Playing Cards* 提供了 52 张牌面和雕花牌背。[原作](https://github.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards) · [项目使用记录](assets/cards/SOURCE.md) |
+| 台呢和木桌 | 台呢取自 Poly Haven 的 *Stretch Poplin*，由 colormass 摄影、Rico Cilliers 处理。木纹取自 Jenelle van Heerden 的 *Rosewood Veneer 02*。[台呢](https://polyhaven.com/a/stretch_poplin) · [木纹](https://polyhaven.com/a/rosewood_veneer_02) |
+| 字体 | League Gothic、League Spartan、得意黑、Bodoni Moda、Poiret One、站酷小薇和霞鹜文楷。各字体的上游项目及随附 OFL 文本见[字体清单](assets/fonts/README.md)。 |
+| 牌声、筹码与桌边音效 | 原文件名标有 OxidVideos（部分发牌、洗牌及筹码声）、freesound_community（喝酒、打火、吸烟和咳嗽声）、alex_jauk（倒酒声）。老虎机棘轮取自 Mixkit 的 *Clock ticker single*，编号 1061。[音效原文件名](assets/audio/README.md) |
+| 环境声、收银机与语音 | 赌场环境声取自《【白噪音_环境音】2小时_赌场玩纸牌_氛围声.550778219.mp4》，收银机原文件名为 `Cashier ka-ching sound effect.mp3`。这两段录音及 `deal2.mp3` 的原作者未留档。正式玩家和荷官语音由 Microsoft Edge 神经语音合成。[逐项记录](docs/audio-audit.md) |
+| 人物和牌桌道具 | 胡克半身像、酒杯及香烟来自项目收到的手绘素材。烟盒图来自带 Marlboro 标识的网络包装图，原作者及原图页面未留档。[头像记录](assets/avatars/README.md) · [道具来源](assets/ui/SOURCES.md) |
+
 ## 怎么玩
 
 双击桌面「方块K」快捷方式先进入游戏大厅，再选择具体玩法。Electron 独立版不需要浏览器地址栏、编辑器、联网或账号。
